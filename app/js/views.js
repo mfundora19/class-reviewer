@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.5.0 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.6.0 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -974,7 +974,10 @@
         { keys: ['1–5'], desc: 'Select or deselect an option (single-answer questions move the selection)' },
         { keys: ['Enter', 'Space'], desc: 'Submit your answer, then advance to the next question' },
         { keys: ['Enter'], desc: 'Submit the answer typed in a fill-in field' },
-        { keys: ['Enter'], desc: 'Submit a matching question once every row is matched' }
+        { keys: ['Enter'], desc: 'Submit a matching question once every row is matched' },
+        { keys: ['P'], desc: 'Review the previous answered question (read-only)' },
+        { keys: ['N'], desc: 'Step one question newer while reviewing' },
+        { keys: ['Esc'], desc: 'Return to the live question while reviewing' }
       ];
     rows.push({ keys: ['?'], desc: 'Show this reference' });
     var body = el('div', { className: 'shortcuts-list' });
@@ -1118,9 +1121,184 @@
     parent.appendChild(el('div', { className: 'explain-panel mt-1', html: App.markdown.renderInline(q.explain || '') }));
   }
 
+  /* ── Read-only review of an already-answered quiz question ──
+     Shows the question, the learner's recorded answer, and the feedback —
+     with every control disabled so the recorded answer cannot change. */
+  function renderQuizReview(root) {
+    var sess = App.quiz.getQuizSession();
+    var rq = App.quiz.reviewQuestion();
+    var ans = App.quiz.reviewAnswer();
+    if (!sess || !rq || !ans) {
+      App.quiz.exitReview();
+      renderQuizPlayer(root);
+      return;
+    }
+    practiceBack(root, '#/quiz', 'Back');
+    if (rq._cert || rq._chapter) {
+      root.appendChild(makeContextHeader(rq._cert, rq._chapter, 'Quiz · ' + quizModeLabel(sess.mode)));
+    }
+    var total = Number.isInteger(sess.originalTotal) ? sess.originalTotal : sess.questions.length;
+    var header = el('div', { className: 'quiz-progress' });
+    header.appendChild(el('span', { className: 'mono text-muted', text: 'Reviewing Q ' + (sess.reviewIdx + 1) + ' of ' + sess.index }));
+    var bar = el('div', { className: 'progress-bar' });
+    bar.appendChild(el('div', { className: 'progress-fill', style: { width: (sess.index / Math.max(1, total) * 100) + '%' } }));
+    header.appendChild(bar);
+    header.appendChild(el('span', { className: 'chip chip-muted', text: 'Review · read-only' }));
+    root.appendChild(header);
+    var card = el('div', { className: 'question-card' });
+    card.appendChild(el('div', { className: 'question-title-row' }, [
+      el('div', { className: 'question-text', html: App.markdown.renderInline(rq.q || '') }),
+      el('span', {
+        className: 'chip chip-muted question-type-chip',
+        text: quizQuestionTypeLabel(rq.type),
+        'aria-label': 'Question type: ' + quizQuestionTypeLabel(rq.type)
+      })
+    ]));
+    var optsWrap = el('div', { className: 'options-list' });
+    var ua = ans.userAnswer;
+    if (rq.type === 'mcq') {
+      rq._shuffledOptions.forEach(function (opt, i) {
+        var cls = 'option-btn';
+        if (i === rq._correctShuffled) cls += ' correct';
+        else if (i === ua && !ans.correct) cls += ' wrong';
+        else if (i === ua) cls += ' selected';
+        optsWrap.appendChild(el('button', { className: cls, disabled: 'disabled', 'aria-disabled': 'true', tabindex: '-1' }, [
+          el('span', { className: 'option-key', text: String(i + 1) }),
+          el('span', { html: choiceHtml(opt.text) })
+        ]));
+      });
+    } else if (rq.type === 'tf') {
+      [true, false].forEach(function (v, i) {
+        var cls = 'option-btn';
+        if (v === rq.answer) cls += ' correct';
+        else if (v === ua && !ans.correct) cls += ' wrong';
+        else if (v === ua) cls += ' selected';
+        optsWrap.appendChild(el('button', { className: cls, disabled: 'disabled', 'aria-disabled': 'true', tabindex: '-1' }, [
+          el('span', { className: 'option-key', text: String(i + 1) }),
+          el('span', { text: v ? 'True' : 'False' })
+        ]));
+      });
+    } else if (rq.type === 'multi') {
+      var sel = {};
+      (Array.isArray(ua) ? ua : []).forEach(function (i) { sel[i] = true; });
+      rq._shuffledOptions.forEach(function (opt, i) {
+        var isCorrectOption = (rq._correctShuffled || []).indexOf(i) >= 0;
+        var isSelected = !!sel[i];
+        var cls = 'option-btn';
+        if (isCorrectOption && isSelected) cls += ' correct';
+        else if (isCorrectOption) cls += ' missed';
+        else if (isSelected) cls += ' wrong';
+        optsWrap.appendChild(el('button', { className: cls, disabled: 'disabled', 'aria-disabled': 'true', tabindex: '-1' }, [
+          el('span', { className: 'option-key', text: String(i + 1) }),
+          el('span', { html: choiceHtml(opt.text) })
+        ]));
+      });
+    } else if (rq.type === 'fill') {
+      var given = ua == null ? '' : String(ua);
+      optsWrap.appendChild(el('input', {
+        className: 'form-control', type: 'text', value: given,
+        disabled: 'disabled', 'aria-disabled': 'true', tabindex: '-1',
+        'aria-label': 'Your recorded answer: ' + (given || 'no answer')
+      }));
+      if (!ans.correct && rq.answer != null) {
+        optsWrap.appendChild(el('p', { className: 'text-muted mt-1', style: { fontSize: '0.85rem' }, text: 'Accepted answer: ' + String(rq.answer) }));
+      }
+    } else if (isMatchQuestion(rq)) {
+      var matches = rq._shuffledMatches || rq._shuffledDescs || [];
+      var correctIdx = rq._correctMatchIdx || rq._correctDescIdx || [];
+      var rows = el('div', { className: 'match-pairs' });
+      (rq._shuffledPairs || []).forEach(function (pair, i) {
+        var chosen = Array.isArray(ua) ? ua[i] : null;
+        var ok = Number(chosen) === correctIdx[i];
+        var row = el('div', { className: 'match-row' + (ok ? ' correct' : ' wrong') });
+        row.appendChild(el('span', { className: 'match-item', html: choiceHtml(matchItem(pair)) }));
+        row.appendChild(el('span', {
+          className: 'match-trigger has-value',
+          html: choiceHtml(chosen != null && matches[chosen] != null ? matches[chosen] : '—')
+        }));
+        if (!ok && matches[correctIdx[i]] != null) {
+          row.appendChild(el('span', { className: 'match-correct', html: inlineHtml('→ ' + matches[correctIdx[i]]) }));
+        }
+        rows.appendChild(row);
+      });
+      optsWrap.appendChild(rows);
+    }
+    card.appendChild(optsWrap);
+    var verdict = ans.skipped ? 'Skipped' : (ans.correct ? 'Correct' : 'Incorrect');
+    card.appendChild(el('div', { className: 'explain-panel', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, [
+      el('span', { className: 'feedback-status ' + (ans.correct ? 'feedback-correct' : 'feedback-incorrect') }, [
+        el('span', { className: 'feedback-icon', text: ans.correct ? '✓' : '✗' }),
+        el('span', { className: 'feedback-label', text: verdict })
+      ]),
+      el('span', { html: App.markdown.renderInline(rq.explain || '') })
+    ]));
+    root.appendChild(card);
+    root.appendChild(el('p', { className: 'text-muted flash-hint', style: { textAlign: 'center' }, text: 'Reviewing a past question — your recorded answer cannot be changed' }));
+    var actions = el('div', { className: 'flex gap-sm mt-2', style: { flexWrap: 'wrap' } });
+    actions.appendChild(el('button', {
+      className: 'btn btn-ghost', text: '← Previous',
+      title: 'View the previous answered question (P)',
+      disabled: App.quiz.canGoBackReview() ? null : 'disabled',
+      onClick: function () { if (App.quiz.goBackReview()) { root.innerHTML = ''; renderQuizReview(root); } }
+    }));
+    var fwdLabel = (sess.reviewIdx >= sess.index - 1) ? 'Current question →' : 'Next →';
+    actions.appendChild(el('button', {
+      className: 'btn btn-secondary', text: fwdLabel,
+      title: 'Step one question newer (N)',
+      onClick: function () {
+        App.quiz.goForwardReview();
+        root.innerHTML = '';
+        renderQuizPlayer(root);
+      }
+    }));
+    actions.appendChild(el('button', {
+      className: 'btn btn-ghost', text: 'Current question',
+      title: 'Return to the live question (Esc)',
+      onClick: function () {
+        App.quiz.exitReview();
+        root.innerHTML = '';
+        renderQuizPlayer(root);
+      }
+    }));
+    root.appendChild(actions);
+    function onKey(e) {
+      if (!root.contains(card)) { document.removeEventListener('keydown', onKey); return; }
+      var modalRoot = document.getElementById('modal-root');
+      if (modalRoot && !modalRoot.hidden) return;
+      var key = e.key;
+      if (key === '?' || (key === '/' && e.shiftKey)) return;
+      var tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (key === 'p' || key === 'P' || key === 'b' || key === 'B' || key === 'ArrowLeft') {
+        e.preventDefault();
+        if (App.quiz.goBackReview()) { root.innerHTML = ''; renderQuizReview(root); }
+      } else if (key === 'n' || key === 'N' || key === 'ArrowRight') {
+        e.preventDefault();
+        App.quiz.goForwardReview();
+        root.innerHTML = '';
+        renderQuizPlayer(root);
+      } else if (key === 'Escape') {
+        e.preventDefault();
+        App.quiz.exitReview();
+        root.innerHTML = '';
+        renderQuizPlayer(root);
+      }
+    }
+    document.addEventListener('keydown', onKey);
+    setTimeout(function () {
+      var obs = new MutationObserver(function () {
+        if (!root.contains(card)) { document.removeEventListener('keydown', onKey); obs.disconnect(); }
+      });
+      obs.observe(root, { childList: true });
+    }, 50);
+  }
+
   function renderQuizPlayer(root) {
     var sess = App.quiz.getQuizSession();
     if (!sess) { renderQuizSetup(root); return; }
+    // Read-only review of past questions renders on its own path so the
+    // live question keeps its interactive answer controls.
+    if (App.quiz.isReviewing && App.quiz.isReviewing()) { renderQuizReview(root); return; }
     // Back preserves the in-progress quiz (answers are not logged until the
     // quiz is completed) so it can be resumed or cancelled from the setup page.
     practiceBack(root, '#/quiz', 'Back');
@@ -1314,7 +1492,16 @@
     // directly without clicking. Focus happens after the card is in the DOM
     // (a pre-attachment focus() is a silent no-op in most browsers).
     focusFillInput();
-    var actions = el('div', { className: 'flex gap-sm mt-2' });
+    var actions = el('div', { className: 'flex gap-sm mt-2', style: { flexWrap: 'wrap' } });
+    actions.appendChild(el('button', {
+      className: 'btn btn-ghost', text: '← Previous',
+      title: 'Review past questions without changing answers (P)',
+      'aria-label': 'Review the previous answered question without changing answers',
+      disabled: (App.quiz.canGoBackReview && App.quiz.canGoBackReview()) ? null : 'disabled',
+      onClick: function () {
+        if (App.quiz.goBackReview && App.quiz.goBackReview()) { root.innerHTML = ''; renderQuizPlayer(root); }
+      }
+    }));
     if (!q._invalid && (q.type === 'mcq' || q.type === 'tf' || q.type === 'multi' || q.type === 'fill')) {
       actions.appendChild(el('button', { className: 'btn btn-primary', text: 'Submit', onClick: submitCurrent }));
     }
@@ -1347,6 +1534,18 @@
       }
       if (answered) {
         if (key === 'Enter' || key === ' ' || key === 'Spacebar') { e.preventDefault(); goNext(); }
+        else if ((key === 'p' || key === 'P' || key === 'b' || key === 'B') && !isTypingTarget(e)) {
+          // Step back to review the previous answered question; the recorded
+          // answer stays locked.
+          e.preventDefault();
+          if (App.quiz.goBackReview && App.quiz.goBackReview()) { root.innerHTML = ''; renderQuizPlayer(root); }
+        }
+        return;
+      }
+      if ((key === 'p' || key === 'P' || key === 'b' || key === 'B') && !isTypingTarget(e)) {
+        if (q.type === 'fill' && document.activeElement === $('#qz-fill')) return;
+        e.preventDefault();
+        if (App.quiz.goBackReview && App.quiz.goBackReview()) { root.innerHTML = ''; renderQuizPlayer(root); }
         return;
       }
       var num = parseInt(key, 10);
@@ -1443,37 +1642,84 @@
     if (!cert) { root.appendChild(emptyState('No certification selected', 'Pick a certification from the top bar to start an exam.')); return; }
     root.appendChild(el('h1', { text: 'Exam Simulation' }));
     root.appendChild(el('p', { className: 'text-muted mb-3', text: 'CompTIA-style timed exam for ' + cert.name + '. No feedback until you submit.' }));
-    var available = App.content.getByCert('questions', certId).length;
+    var chs = App.content.getChapters(certId, 'questions');
+    var chKeys = Object.keys(chs).sort();
+    var available = chKeys.reduce(function (n, ch) { return n + chs[ch].length; }, 0);
     if (!available) { root.appendChild(emptyState('No questions', 'This certification has no exam questions yet.')); return; }
     var panel = el('div', { className: 'panel' });
     panel.appendChild(el('div', { className: 'flex gap-sm mb-2', style: { flexWrap: 'wrap', alignItems: 'center' } }, [
       el('span', { className: 'chip chip-muted', style: { color: cert.color, borderColor: 'currentColor' }, text: cert.name }),
       el('span', { className: 'text-muted', text: available + ' questions available' })
     ]));
-    var countField = stepperField({ id: 'ex-count', min: '1' });
-    var countInput = countField.input;
-    panel.appendChild(el('div', { className: 'form-group mb-2' }, [
-      el('label', { for: 'ex-count', text: 'Question count' }),
-      countField.el
-    ]));
-    function applyExamMax() {
-      countInput.setAttribute('max', String(available));
-      countInput.setAttribute('min', String(Math.min(5, available)));
-      countInput.value = String(available); // default to the cert's maximum
+    // Chapter picker — every chapter starts selected; the exam covers all
+    // questions in the selected chapters (no separate question count).
+    var selected = {};
+    chKeys.forEach(function (ch) { selected[ch] = true; });
+    var summary = el('p', { className: 'text-muted mb-2' });
+    // The time limit tracks 60s per selected question until the learner
+    // edits it by hand.
+    var timeAuto = true;
+    var timeInput = el('input', {
+      className: 'form-control', type: 'number', id: 'ex-time', min: '1',
+      onInput: function () { timeAuto = false; }
+    });
+    var listWrap = el('div', { className: 'flex gap-sm mb-2', style: { flexWrap: 'wrap' } });
+    var chapterBoxes = {};
+    function selectedChapters() {
+      return chKeys.filter(function (ch) { return selected[ch]; });
     }
-    applyExamMax();
+    function selectedCount() {
+      return chKeys.reduce(function (n, ch) { return n + (selected[ch] ? chs[ch].length : 0); }, 0);
+    }
+    function refreshExamSetup() {
+      var count = selectedCount();
+      if (timeAuto) timeInput.value = String(count); // 60s per question, in minutes
+      var nCh = selectedChapters().length;
+      summary.textContent = count
+        ? (count + ' question' + (count === 1 ? '' : 's') + ' in ' + nCh + ' selected chapter' + (nCh === 1 ? '' : 's') + ' · ' + count + ' min at 60s each')
+        : 'Select at least one chapter to begin.';
+    }
+    chKeys.forEach(function (ch) {
+      var lab = el('label', { className: 'chip chip-muted', style: { cursor: 'pointer' } });
+      var cb = el('input', {
+        type: 'checkbox', value: ch, checked: 'checked', style: { marginRight: '4px' },
+        onChange: function () { selected[ch] = cb.checked; refreshExamSetup(); }
+      });
+      chapterBoxes[ch] = cb;
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(ch + ' (' + chs[ch].length + ')'));
+      listWrap.appendChild(lab);
+    });
     panel.appendChild(el('div', { className: 'form-group mb-2' }, [
-      el('label', { for: 'ex-time', text: 'Time limit (minutes, blank = auto)' }),
-      el('input', { className: 'form-control', type: 'number', id: 'ex-time', value: '', min: '5', placeholder: 'Auto (75s × count)' })
+      el('label', { text: 'Chapters' }),
+      el('div', { className: 'flex gap-sm mb-1' }, [
+        el('button', {
+          className: 'btn btn-ghost btn-sm', type: 'button', text: 'Select all',
+          onClick: function () { chKeys.forEach(function (ch) { selected[ch] = true; chapterBoxes[ch].checked = true; }); refreshExamSetup(); }
+        }),
+        el('button', {
+          className: 'btn btn-ghost btn-sm', type: 'button', text: 'Deselect all',
+          onClick: function () { chKeys.forEach(function (ch) { selected[ch] = false; chapterBoxes[ch].checked = false; }); refreshExamSetup(); }
+        })
+      ]),
+      listWrap.childNodes.length ? listWrap : el('span', { className: 'text-muted', text: 'No chapters found' })
+    ]));
+    panel.appendChild(el('div', { className: 'mb-2' }, [summary]));
+    panel.appendChild(el('div', { className: 'form-group mb-2' }, [
+      el('label', { for: 'ex-time', text: 'Time limit (minutes, 60s per question by default)' }),
+      timeInput
     ]));
     root.appendChild(panel);
+    refreshExamSetup();
     root.appendChild(el('button', {
       className: 'btn btn-primary btn-lg mt-2', text: 'Begin Exam',
       onClick: function () {
-        var count = Math.min(parseInt(($('#ex-count') || {}).value, 10) || available, available);
-        var timeMin = parseInt(($('#ex-time') || {}).value, 10);
-        var timeLimit = timeMin ? timeMin * 60 : count * 75;
-        if (!App.quiz.startExam({ cert: certId, count: count, timeLimit: timeLimit })) return;
+        var chapters = selectedChapters();
+        if (!chapters.length) { App.toast('Select at least one chapter', 'error'); return; }
+        var count = selectedCount();
+        var timeMin = parseInt((timeInput || {}).value, 10);
+        var timeLimit = timeMin > 0 ? timeMin * 60 : count * 60;
+        if (!App.quiz.startExam({ cert: certId, chapters: chapters, count: count, timeLimit: timeLimit })) return;
         root.innerHTML = '';
         renderExamPlayer(root);
       }
@@ -4789,7 +5035,7 @@
     root.appendChild(el('div', { className: 'settings-section', text: 'About' }));
     var about = el('div', { className: 'panel' });
     about.appendChild(el('div', { className: 'label-upper mb-1', text: 'About' }));
-    about.appendChild(el('p', { text: 'ReviewApp v1.5.0 — offline study hub for CompTIA Linux+ and Network+.' }));
+    about.appendChild(el('p', { text: 'ReviewApp v1.6.0 — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted', style: { fontSize: '0.85rem' }, text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
     var c = App.content.counts();
     about.appendChild(el('p', { className: 'mono text-muted mt-1', style: { fontSize: '0.8rem' }, text: 'Loaded: ' + c.questions + 'Q · ' + c.flashcards + 'C · ' + c.notes + 'N' }));

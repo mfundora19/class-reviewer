@@ -104,6 +104,16 @@
       if (answers.length !== saved.answers.length) list.changed = true;
       saved.answers = answers;
     }
+    // A stale review cursor (e.g. saved mid-review before an update) must
+    // never point past the live question or at an unanswered one.
+    if (saved.reviewIdx != null) {
+      if (!Number.isInteger(saved.reviewIdx) || saved.reviewIdx < 0 || saved.reviewIdx >= saved.index) {
+        saved.reviewIdx = null;
+        list.changed = true;
+      }
+    } else {
+      saved.reviewIdx = null;
+    }
     return { state: saved, changed: list.changed };
   }
 
@@ -414,7 +424,8 @@
       questions: questions,
       originalTotal: questions.length,
       index: 0,
-      answers: [], // { qId, correct, userAnswer, retry }
+      answers: [], // { qId, correct, userAnswer, retry, qIdx }
+      reviewIdx: null, // read-only review cursor; null = live question
       startTime: Date.now(),
       speedLimit: config.speedLimit || null, // seconds per Q for speed run
       speedTimer: null,
@@ -438,6 +449,7 @@
 
   function submitAnswer(userAnswer) {
     if (!session) return null;
+    if (isReviewing()) return null;
     var q = currentQ();
     var correct = checkAnswer(q, userAnswer);
     var retry = currentIsRetry();
@@ -446,7 +458,8 @@
       correct: correct,
       userAnswer: userAnswer,
       question: q,
-      retry: retry
+      retry: retry,
+      qIdx: session.index
     });
     // Queue a first-pass miss to be shown again at the end, mirroring the
     // flashcard retry queue. The re-show is practice only: retried answers are
@@ -467,6 +480,7 @@
 
   function nextQuestion() {
     if (!session) return false;
+    if (isReviewing()) exitReview(true);
     if (session.index < session.questions.length - 1) {
       session.index++;
       App.store.saveQuizSession(session);
@@ -477,10 +491,87 @@
 
   function skipQuestion() {
     if (!session) return;
+    if (isReviewing()) return nextQuestion();
     var q = currentQ();
-    session.answers.push({ qId: q._id, correct: false, userAnswer: null, skipped: true, retry: currentIsRetry(), question: q });
+    session.answers.push({ qId: q._id, correct: false, userAnswer: null, skipped: true, retry: currentIsRetry(), question: q, qIdx: session.index });
     App.store.saveQuizSession(session);
     return nextQuestion();
+  }
+
+  /* ── Read-only review of past questions ───────────────────
+     The learner can step back through already-answered questions to see
+     the question, their answer, and the feedback — without changing
+     anything. Review never writes answers, never touches the retry queue,
+     and never logs stats: submitAnswer/skipQuestion are blocked while
+     reviewing, and advancing the live index clears the review cursor. */
+  function isReviewing() {
+    return !!(session && session.reviewIdx != null);
+  }
+
+  function reviewQuestion() {
+    if (!isReviewing()) return null;
+    return session.questions[session.reviewIdx] || null;
+  }
+
+  // The recorded answer for questions[idx]. New sessions store qIdx
+  // directly; older saved sessions fall back to positional / qId matching.
+  function answerForQuestionIndex(idx) {
+    if (!session || idx == null || idx < 0 || idx >= session.questions.length) return null;
+    var q = session.questions[idx];
+    for (var i = session.answers.length - 1; i >= 0; i--) {
+      if (session.answers[i] && session.answers[i].qIdx === idx) return session.answers[i];
+    }
+    if (session.answers[idx] && (!q || session.answers[idx].qId === q._id)) return session.answers[idx];
+    if (q) {
+      for (var j = session.answers.length - 1; j >= 0; j--) {
+        if (session.answers[j] && session.answers[j].qId === q._id) return session.answers[j];
+      }
+    }
+    return null;
+  }
+
+  function reviewAnswer() {
+    if (!isReviewing()) return null;
+    return answerForQuestionIndex(session.reviewIdx);
+  }
+
+  function canGoBackReview() {
+    if (!session) return false;
+    var cur = session.reviewIdx != null ? session.reviewIdx : session.index;
+    if (!(cur > 0)) return false;
+    return !!answerForQuestionIndex(cur - 1);
+  }
+
+  function goBackReview() {
+    if (!canGoBackReview()) return false;
+    if (session.reviewIdx == null) session.reviewIdx = session.index - 1;
+    else session.reviewIdx--;
+    App.store.saveQuizSession(session);
+    return true;
+  }
+
+  function canGoForwardReview() {
+    return isReviewing();
+  }
+
+  // Step one question newer. Reaching the live index exits review mode so
+  // the live question renders through its normal interactive path.
+  function goForwardReview() {
+    if (!isReviewing()) return false;
+    if (session.reviewIdx >= session.index - 1) {
+      session.reviewIdx = null;
+    } else {
+      session.reviewIdx++;
+    }
+    App.store.saveQuizSession(session);
+    return true;
+  }
+
+  function exitReview(silent) {
+    if (!isReviewing()) return false;
+    session.reviewIdx = null;
+    if (!silent) App.store.saveQuizSession(session);
+    return true;
   }
 
   function endQuiz() {
@@ -992,14 +1083,25 @@
       App.toast('No questions for this cert', 'error');
       return null;
     }
+    // Optional chapter filter from the exam setup screen. An empty or
+    // missing list means "all chapters", keeping older callers working.
+    if (Array.isArray(config.chapters) && config.chapters.length) {
+      var wanted = {};
+      config.chapters.forEach(function (ch) { wanted[ch] = true; });
+      pool = pool.filter(function (q) { return wanted[q._chapter]; });
+      if (!pool.length) {
+        App.toast('No questions in the selected chapters', 'error');
+        return null;
+      }
+    }
     var questions = randomizeQuestionOrder(pool).map(prepareQuestion).filter(function (q) { return !q._invalid; });
-    var count = Math.min(config.count || 50, questions.length);
+    var count = Math.min(config.count || questions.length, questions.length);
     questions = questions.slice(0, count);
     if (!questions.length) {
       App.toast('No valid questions for this certification', 'error');
       return null;
     }
-    var timeLimit = config.timeLimit || (count * 75); // seconds
+    var timeLimit = config.timeLimit || (count * 60); // seconds: 60s per question
     examSession = {
       cert: config.cert,
       contentVersion: currentContentVersion(),
@@ -1142,6 +1244,15 @@
     submitAnswer: submitAnswer,
     nextQuestion: nextQuestion,
     skipQuestion: skipQuestion,
+    isReviewing: isReviewing,
+    reviewQuestion: reviewQuestion,
+    reviewAnswer: reviewAnswer,
+    answerForQuestionIndex: answerForQuestionIndex,
+    canGoBackReview: canGoBackReview,
+    goBackReview: goBackReview,
+    canGoForwardReview: canGoForwardReview,
+    goForwardReview: goForwardReview,
+    exitReview: exitReview,
     endQuiz: endQuiz,
     buildPool: buildPool,
     randomizeQuestionOrder: randomizeQuestionOrder,

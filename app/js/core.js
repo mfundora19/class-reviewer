@@ -62,10 +62,17 @@
 
     clamp: function (n, min, max) { return Math.max(min, Math.min(max, n)); },
 
+    // Durations below an hour render as MM:SS ("05:07"); longer ones spell
+    // out hours, minutes and seconds ("1h 05m 07s") so long exam timers
+    // stay readable instead of growing into "75:00".
     formatTime: function (secs) {
-      var m = Math.floor(secs / 60);
+      secs = Math.max(0, Math.floor(secs));
+      var h = Math.floor(secs / 3600);
+      var m = Math.floor((secs % 3600) / 60);
       var s = secs % 60;
-      return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      if (h > 0) return h + 'h ' + pad(m) + 'm ' + pad(s) + 's';
+      return pad(m) + ':' + pad(s);
     },
 
     formatDate: function (ts) {
