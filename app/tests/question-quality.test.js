@@ -34,7 +34,7 @@ var manifest = fs.readFileSync(manifestPath, 'utf8');
   'vary the count of correct answers across',
   '1\u20134 zero-based indices',
   'most important material only',
-  'at least\n70 questions and at most 130',
+  'at least\n100 questions and at most 130',
   'at least 70\nflashcards and at most 130'
 ].forEach(function (requiredText) {
   assert.ok(prompt.toLowerCase().indexOf(requiredText.toLowerCase()) >= 0,

@@ -4,17 +4,19 @@ Four independent, self-contained master prompts for generating ReviewApp study
 content (Flashcards, Questions, Notes, Command Summary) from raw notes
 for **any** IT/cybersecurity/networking certification — CompTIA or otherwise.
 
-**Content-bank policy:** Flashcards and Questions each produce a single bank
-of 70–130 items per chapter/topic — never fewer than 70, never more than 130 —
-with a target of approximately 120 items whenever the source supports that
-much distinct, high-value material. The two limits apply independently:
-130 flashcards plus 130 quiz questions for one unit is allowed; 130 combined
-is not the rule. Counts apply to completed items only (cards / questions),
-never to headings, answer choices, explanations, or examples. Aim for 120,
-accept 70+ when the unit is thinner, and never pad with duplicates, trivia,
-or filler to reach a number. If the source cannot support 70 distinct,
-high-value items without inventing facts, report the limitation instead of
-fabricating content. Notes and Command Summary have no fixed count.
+**Content-bank policy:** Flashcards produce a single bank of 70–130 items
+per chapter/topic — never fewer than 70, never more than 130 — and Questions
+produce a single bank of 100–130 items per chapter/topic — never fewer than
+100 when the source supports it, never more than 130 — with a target of
+approximately 120 items whenever the source supports that much distinct,
+high-value material. The two limits apply independently: 130 flashcards plus
+130 quiz questions for one unit is allowed; 130 combined is not the rule.
+Counts apply to completed items only (cards / questions), never to headings,
+answer choices, explanations, or examples. Aim for 120, accept fewer only
+when the unit is genuinely thinner, and never pad with duplicates, trivia,
+or filler to reach a number. If the source cannot support the floor with
+distinct, high-value items without inventing facts, report the limitation
+instead of fabricating content. Notes and Command Summary have no fixed count.
 
 **Shared quality rules (enforced independently inside each prompt below):**
 quantity as stated here; certification-exam prioritization (core concepts,
@@ -765,7 +767,7 @@ important omissions, add missing high-value questions (within limits,
 without duplicating), and remove low-value ones.
 
 **Quantity window (absolute):** every chapter/topic must produce **at least
-70 questions and at most 130, targeting approximately 120** when the source
+100 questions and at most 130, targeting approximately 120** when the source
 supports that many distinct, high-value questions. This floor exists so the
 bank is large enough to support random-mix, weak-spot, and exam-simulation
 practice across the whole chapter. The count applies to completed questions
@@ -775,13 +777,14 @@ material remains, and never pad with repetitive or trivial variations.
 
 If the notes support more than 130 relevant questions, rank candidates and
 keep the ~120 that matter most (tie-break toward foundational concepts and
-commonly confused material). If the notes appear too thin to reach 70, mine
+commonly confused material). If the notes appear too thin to reach 100, mine
 them more deeply for well-supported angles (application scenarios,
 distinctions, calculations, procedure order, interpretation of provided
-output) before deciding they are genuinely thin; do not pad with filler,
-never exceed 130, and never invent facts. If 70 distinct high-value
-questions are genuinely unsupported, state the limitation plainly instead of
-fabricating content.
+output) before deciding they are genuinely thin; produce as many genuinely
+supported questions as you can, but do not pad with filler, never exceed
+130, and never invent facts. If 100 distinct high-value questions are
+genuinely unsupported, state the limitation plainly instead of fabricating
+content.
 
 **Semantic deduplication (mandatory):** different wording is not a different
 question, and a different format is not a different question. Before
@@ -833,8 +836,8 @@ eliminated by mere category recognition.
     underlying principle, and introduce no unsupported facts.
 11. No question was added merely to reach the target count; nothing is
     filler or a placeholder.
-12. The completed question count is between 70 and 130 inclusive (~120 when
-    the source supports it); if below 70, the thin-source limitation is
+12. The completed question count is between 100 and 130 inclusive (~120 when
+    the source supports it); if below 100, the thin-source limitation is
     reported rather than padded.
 13. For `multi`, incorrect options are plausible and conceptually related
     (not obviously unrelated filler), and correct-answer counts vary.

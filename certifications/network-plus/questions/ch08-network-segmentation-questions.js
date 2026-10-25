@@ -134,7 +134,7 @@ tags: ["nas"]
 {
 type: "mcq",
 q: "Which SAN connection technology runs over ordinary Ethernet NICs?",
-options: ["FC", "iSCSI", "SATA", "InfiniBand"],
+options: ["FC", "iSCSI", "SATA", "FCoE", "InfiniBand"],
 answer: 1,
 explain: "Internet SCSI rides TCP with initiator software; FC and IB demand special hardware, SATA is an internal drive cable.",
 tags: ["iscsi"]
@@ -177,8 +177,8 @@ tags: ["router", "broadcast"]
 {
 type: "mcq",
 q: "How many host bits does a class A address provide?",
-options: ["8 bits", "16 bits", "24 bits", "32 bits"],
-answer: 2,
+options: ["8 bits", "16 bits", "20 bits", "24 bits", "32 bits"],
+answer: 3,
 explain: "Class A: 8 network bits (first octet 0-126) and 24 host bits.",
 tags: ["classful"]
 },
@@ -207,7 +207,7 @@ tags: ["subnet-mask"]
 {
 type: "mcq",
 q: "A mask of 255.255.255.224 leaves how many host bits?",
-options: ["27 bits", "8 bits", "30 bits", "5 bits"],
+options: ["27 bits", "8 bits", "30 bits", "5 bits", "3 bits"],
 answer: 3,
 explain: "/27 takes 27 network bits, leaving 32-27 = 5 host bits.",
 tags: ["cidr"]
@@ -215,15 +215,15 @@ tags: ["cidr"]
 {
 type: "mcq",
 q: "Using Table 8-4, what is the most host bits a class B can borrow while keeping at least 130 hosts per subnet?",
-options: ["0 bits", "8 bits", "9 bits", "10 bits"],
-answer: 1,
+options: ["0 bits", "7 bits", "8 bits", "9 bits", "10 bits"],
+answer: 2,
 explain: "Borrowing 8 (/24) leaves 254 hosts; borrowing 9 (/25) leaves only 126, too few.",
 tags: ["subnetting"]
 },
 {
 type: "mcq",
 q: "What is the network ID of 192.168.72.149/16?",
-options: ["0.0.0.149", "192.168.0.0", "0.0.72.149", "192.168.72.0"],
+options: ["0.0.0.149", "192.168.0.0", "0.0.72.149", "192.168.72.0", "192.168.72.149"],
 answer: 1,
 explain: "/16 keeps two octets: 192.168.0.0, host 0.0.72.149. A /24 would make .72.0 the net.",
 tags: ["network-id"]
@@ -231,7 +231,7 @@ tags: ["network-id"]
 {
 type: "mcq",
 q: "Subnet 5 of eight /27s in 192.168.89.0/24 spans which usable hosts?",
-options: ["192.168.89.1-.30", "192.168.89.129-.158", "192.168.89.161-.190", "192.168.89.225-.254"],
+options: ["192.168.89.1-.30", "192.168.89.129-.158", "192.168.89.161-.190", "192.168.89.225-.254", "192.168.89.128-.159"],
 answer: 1,
 explain: "ID .128, broadcast .159 (next ID .160 minus 1), hosts .129-.158: 30 usable.",
 tags: ["host-range"]
@@ -273,7 +273,7 @@ tags: ["udp-forwarding"]
 {
 type: "mcq",
 q: "Sales needs 120 hosts from 192.168.10.0/24 under VLSM. Which block fits first?",
-options: ["192.168.10.0/25 (126 hosts)", "192.168.10.0/26 (62 hosts)", "192.168.10.0/29 (6 hosts)", "192.168.10.0/30 (2 hosts)"],
+options: ["192.168.10.0/25 (126 hosts)", "192.168.10.0/26 (62 hosts)", "192.168.10.0/27 (30 hosts)", "192.168.10.0/29 (6 hosts)", "192.168.10.0/30 (2 hosts)"],
 answer: 0,
 explain: "Largest-first carving: /25 for Sales, then /26 Accounting (62), /27 HR (30), /29s for IT and Exec (6 each), /30s for WAN links (2 each).",
 tags: ["vlsm"]
@@ -300,8 +300,8 @@ tags: ["ipv6"]
 {
 type: "mcq",
 q: "Which IPv6 hex block carries the Subnet ID?",
-options: ["The first", "The third", "The fourth", "The eighth"],
-answer: 2,
+options: ["The first", "The second", "The third", "The fourth", "The eighth"],
+answer: 3,
 explain: "Inside the site prefix, block four varies to mint subnets (optionally split 8+8 into subsite plus subnet).",
 tags: ["ipv6", "subnet-id"]
 },
@@ -316,7 +316,7 @@ tags: ["ipv6"]
 {
 type: "mcq",
 q: "At which layers do subnets and VLANs operate?",
-options: ["Physical and data link", "Network and data link", "Network and physical", "Network and application"],
+options: ["Physical and data link", "Network and data link", "Network and physical", "Network and application", "Transport and data link"],
 answer: 1,
 explain: "Layer 3 organizes address space; Layer 2 segments traffic.",
 tags: ["subnet", "vlan"]
@@ -324,7 +324,7 @@ tags: ["subnet", "vlan"]
 {
 type: "mcq",
 q: "On which device do you configure VLANs?",
-options: ["Router", "Switch", "Endpoint", "Wi-Fi access point"],
+options: ["Router", "Switch", "Endpoint", "Wi-Fi access point", "Firewall"],
 answer: 1,
 explain: "Managed-switch ports are assigned per VLAN; only managed switches support them.",
 tags: ["vlan"]
@@ -359,7 +359,7 @@ tags: ["access-port", "trunk"]
 {
 type: "mcq",
 q: "Which port mode carries multiple VLANs?",
-options: ["Private", "Community", "Access", "Trunk"],
+options: ["Private", "Community", "Access", "Trunk", "Native"],
 answer: 3,
 explain: "Trunks multiplex tagged VLANs; access carries one untagged host VLAN.",
 tags: ["trunk"]
@@ -367,7 +367,7 @@ tags: ["trunk"]
 {
 type: "mcq",
 q: "Which standard defines VLAN tagging (dot1q)?",
-options: ["802.1X", "802.11", "802.3af", "802.1Q"],
+options: ["802.1X", "802.11", "802.3af", "802.1Q", "802.1D"],
 answer: 3,
 explain: "802.1Q inserts the 4-byte tag after the source address and tells switches how to read it.",
 tags: ["802-1q"]
@@ -431,7 +431,7 @@ tags: ["vlan-types"]
 {
 type: "mcq",
 q: "Which VLAN cannot be renamed or deleted?",
-options: ["Native VLAN", "Management VLAN", "Default VLAN", "Data VLAN"],
+options: ["Native VLAN", "Management VLAN", "Default VLAN", "Data VLAN", "Voice VLAN"],
 answer: 2,
 explain: "It arrives with every port and stays; reassign ports instead. Relatives like native and management should move off it.",
 tags: ["default-vlan"]
@@ -484,17 +484,16 @@ options: [
 "Park native on an unused ID",
 "Disable auto-trunking",
 "Default ports to access",
-"Prune trunk VLAN lists",
-"Lock equipment rooms"
+"Leave trunk negotiation on for every port"
 ],
-answer: [0, 1, 2, 3, 4, 5],
-explain: "Shrink tag attack surface at config plus physical layers.",
+answer: [0, 1, 2, 3],
+explain: "Harden trunk negotiation and keep hosts off the default and native VLANs; an always-on trunk lets spoofed switches roam.",
 tags: ["vlan-hopping", "mitigation"]
 },
 {
 type: "mcq",
 q: "An attacker stacks two VLAN tags to slip into a restricted VLAN. What attack is this?",
-options: ["Port tagging", "Switch spoofing", "VLAN isolation", "VLAN hopping"],
+options: ["Port tagging", "Switch spoofing", "VLAN isolation", "VLAN hopping", "MAC flooding"],
 answer: 3,
 explain: "Double tagging is one VLAN-hopping arm; spoofed trunks are the other.",
 tags: ["vlan-hopping"]
@@ -505,7 +504,9 @@ q: "Why do VLANs fail giant multi-site clouds?",
 options: [
 "Tags cannot cross Layer 3 cleanly",
 "Only 4,096 subnets",
-"WAN broadcasts burn bandwidth"
+"WAN broadcasts burn bandwidth",
+"VLAN tags encrypt all traffic",
+"Switches cannot forward tagged frames"
 ],
 answer: [0, 1, 2],
 explain: "Layer 2 scope, small ID space, and broadcast cost break DCI-scale multitenancy.",
@@ -542,7 +543,7 @@ tags: ["vxlan", "mtu"]
 {
 type: "mcq",
 q: "A VPC is most similar in concept to what?",
-options: ["VLAN", "Router", "LAN", "Switch"],
+options: ["VLAN", "Router", "LAN", "Switch", "Subnet"],
 answer: 2,
 explain: "AWS VPCs (Azure Virtual Networks) are customer-managed software LAN spaces with addressing, routing, and layered firewalling for EC2 instances in subnets.",
 tags: ["vpc"]
@@ -560,7 +561,7 @@ tags: ["vpc"]
 {
 type: "mcq",
 q: "Which AWS space blocks direct Internet access for its hosts?",
-options: ["VPC", "Private subnet", "Public subnet", "IG"],
+options: ["VPC", "Private subnet", "Public subnet", "IG", "NAT gateway"],
 answer: 1,
 explain: "VPCs contain both kinds; IGs open the door; only private subnets bar it.",
 tags: ["private-subnet"]
@@ -576,7 +577,7 @@ tags: ["nat-gateway"]
 {
 type: "mcq",
 q: "You need shell access to a private database from home. What do you use?",
-options: ["Edge device", "Jump box (bastion host)", "NAT gateway", "CDN"],
+options: ["Edge device", "Jump box (bastion host)", "NAT gateway", "CDN", "Proxy server"],
 answer: 1,
 explain: "A public EC2 bastion bridges privileged admin sessions into the private net.",
 tags: ["bastion-host"]
@@ -594,7 +595,7 @@ tags: ["cdn", "edge-computing"]
 {
 type: "mcq",
 q: "Which resource performs computing at the user location?",
-options: ["Edge device", "Jump box", "NAT gateway", "CDN"],
+options: ["Edge device", "Jump box", "NAT gateway", "CDN", "Bastion host"],
 answer: 0,
 explain: "Endpoints compute locally; jump boxes bridge, NAT gateways filter outbound, CDNs only stage data.",
 tags: ["edge-computing"]
@@ -602,7 +603,7 @@ tags: ["edge-computing"]
 {
 type: "mcq",
 q: "A web server plus a private database serve three countries. What must only the web server route to?",
-options: ["Private subnet", "Internet Gateway", "Public subnet", "Jump box"],
+options: ["Private subnet", "Internet Gateway", "Public subnet", "Jump box", "NAT gateway"],
 answer: 1,
 explain: "Public web tier holds the IG route; the database tier stays private and reachable only via controlled paths.",
 tags: ["vpc", "ig"]
@@ -667,6 +668,217 @@ options: ["A Wi-Fi band", "An IPv6 interface ID built from the device MAC", "A S
 answer: 1,
 explain: "Some IPv6 nets derive the 64-bit host half directly from MAC bits.",
 tags: ["ipv6", "eui-64"]
+},
+{
+type: "mcq",
+q: "A company puts its public web server in a screened subnet while accounting stays unreachable from the Internet. What is the screened subnet buying them?",
+options: ["A faster guest Wi-Fi network for visitors", "Extra public IP addresses for growth", "A relaxed-policy buffer outside the locked interior", "Free long-term cloud storage accounts", "Longer maximum copper cable runs"],
+answer: 2,
+explain: "A DMZ deliberately exposes only what must face the Internet under looser rules, leaving trusted zones locked down as one layer of defense in depth.",
+tags: ["dmz", "segmentation"]
+},
+{
+type: "match",
+q: "Match each segmentation grouping to its example.",
+pairs: [
+{ item: "Geographic locations", match: "Floors of a building or buildings on a WAN" },
+{ item: "Departmental boundaries", match: "Accounting, HR, and Sales networks" },
+{ item: "Device types", match: "Printers, desktops, and IP phones" }
+],
+explain: "Place, org chart, or hardware role: each grouping gets its own smaller broadcast domain for security, performance, and easier troubleshooting.",
+tags: ["segmentation"]
+},
+{
+type: "mcq",
+q: "Visitors need two hours of limited network access for email only. Which zone fits?",
+options: ["Trusted zone", "Voice zone for desk phones", "Untrusted Internet", "Screened subnet (DMZ)", "Guest zone"],
+answer: 4,
+explain: "A guest zone grants temporary visitors limited resources without touching trusted, control, or voice segments.",
+tags: ["zones"]
+},
+{
+type: "mcq",
+q: "Which set of traits describes an IIoT deployment?",
+options: ["Decentralized design, Internet exposure, and massive data collection", "Centralized control inside a closed facility", "Air-gapped analog dials with no data at all", "A single wired thermostat on a desk", "Battery-powered sensors with no network"],
+answer: 0,
+explain: "Unlike closed centralized SCADA, IIoT distributes Internet-connected devices that stream large datasets for analysis.",
+tags: ["iiot"]
+},
+{
+type: "mcq",
+q: "Which traffic can a firewall between segments effectively monitor and control?",
+options: ["East-west chatter between peers inside one segment", "North-south traffic entering or leaving a segment", "Frames switched between two hosts on the same VLAN", "Broadcasts circulating inside a single broadcast domain", "Intra-VLAN file copies that never leave the switch"],
+answer: 1,
+explain: "Edge filtering governs crossings into and out of a segment; intra-segment east-west flows stay out of its reach.",
+tags: ["firewall", "east-west"]
+},
+{
+type: "mcq",
+q: "A rack of 40 servers each keeps its own disks, and admins struggle with space, management, and access control. Which drawback of direct-attached storage is biting them?",
+options: ["DAS runs too fast for nightly backups", "DAS volumes cannot hold files", "Bulky per-server disks that resist central management", "DAS requires public Internet routing", "DAS prevents any RAID use"],
+answer: 2,
+explain: "Spreading storage across every chassis wastes rack space and scatters management, which consolidation into NAS or SAN fixes.",
+tags: ["das"]
+},
+{
+type: "mcq",
+q: "Why does a small-business NAS commonly include RAID?",
+options: ["To survive one or more disk failures", "To replace backups entirely", "To raise the Ethernet link speed", "To hand out IP addresses", "To split broadcast domains"],
+answer: 0,
+explain: "Redundant arrays add fault tolerance so a dead drive does not take the shared files with it.",
+tags: ["nas", "raid"]
+},
+{
+type: "mcq",
+q: "Which adapter lets servers carry Fibre Channel over existing Ethernet wiring?",
+options: ["HBA", "CNA", "iSCSI initiator software", "Ordinary Ethernet NIC", "Fibre SFP module"],
+answer: 1,
+explain: "Converged network adapters speak FCoE so one Ethernet fabric carries both LAN and SAN; HBAs stay FC-only and plain NICs serve iSCSI.",
+tags: ["fcoe", "cna"]
+},
+{
+type: "mcq",
+q: "A firm hosts hundreds of VMs and moves its SAN to its ISP data center. What does that placement buy?",
+options: ["Elimination of all network latency", "A fabric that needs no switches at all", "Remote hosting with stronger physical security", "Automatic immunity to misconfiguration", "Unlimited free WAN bandwidth"],
+answer: 2,
+explain: "A remote SAN isolates storage traffic, survives local faults, and lets the provider manage the fabric behind huge always-on VM volumes.",
+tags: ["san"]
+},
+{
+type: "mcq",
+q: "Which IPv4 classes are reserved for special purposes rather than general host addressing?",
+options: ["A and B", "B and C", "A and C", "D and E", "B and D"],
+answer: 3,
+explain: "Classes A, B, and C cover unicast hosts by first-octet range; D and E stay reserved.",
+tags: ["classful"]
+},
+{
+type: "mcq",
+q: "A host uses 147.12.8.5. Which classful network does it belong to?",
+options: ["Class A", "Class B", "Class C", "Class D", "Class E"],
+answer: 1,
+explain: "First octet 147 falls in 128-191, the Class B range with a 16-bit network portion.",
+tags: ["classful"]
+},
+{
+type: "mcq",
+q: "Why can no host use 192.168.5.0 on the 192.168.5.0/24 network?",
+options: ["Zero is an illegal octet value", "The address is the network ID itself", "It is a multicast address", "It exceeds the octet maximum", "It belongs to Class A"],
+answer: 1,
+explain: "The all-zero host portion names the network, so the first address identifies the subnet and the last is its broadcast.",
+tags: ["network-id"]
+},
+{
+type: "mcq",
+q: "Why does a class C /24 network offer 254 usable hosts instead of 256?",
+options: ["Two addresses are held by the ISP", "Even-numbered addresses are reserved", "The gateway consumes 253 addresses", "The network ID and broadcast stay unassigned", "Class C forbids using DHCP"],
+answer: 3,
+explain: "The first address names the network and the last reaches every host, leaving 254 assignable values.",
+tags: ["broadcast", "hosts"]
+},
+{
+type: "mcq",
+q: "Using the class B table, a /20 mask (255.255.240.0) creates how many subnets?",
+options: ["2 subnets", "8 subnets", "16 subnets", "64 subnets", "256 subnets"],
+answer: 2,
+explain: "Borrowing 4 host bits yields 16 subnets of 4,094 hosts each; pushing to /24 would give 256 subnets of 254.",
+tags: ["subnetting", "cidr"]
+},
+{
+type: "match",
+q: "Match each VLSM department to the block it received from 192.168.10.0/24.",
+pairs: [
+{ item: "Sales (120 hosts)", match: "192.168.10.0/25" },
+{ item: "Accounting (58 hosts)", match: "192.168.10.128/26" },
+{ item: "HR (25 hosts)", match: "192.168.10.192/27" },
+{ item: "IT (6 hosts)", match: "192.168.10.224/29" },
+{ item: "WAN link (2 hosts)", match: "192.168.10.240/30" }
+],
+explain: "Largest first: a /25 for Sales, then a /26, a /27, /29s for the small teams, and /30s for the links, with one /29 left over.",
+tags: ["vlsm"]
+},
+{
+type: "mcq",
+q: "Accounting needs 58 host addresses from 192.168.10.0/24 after Sales takes the /25. Which block fits?",
+options: ["192.168.10.128/26 (62 hosts)", "192.168.10.128/25 (126 hosts)", "192.168.10.192/27 (30 hosts)", "192.168.10.224/29 (6 hosts)", "192.168.10.240/30 (2 hosts)"],
+answer: 0,
+explain: "Halving the remaining /25 gives two /26s of 62 usable hosts; the first covers Accounting and the second subdivides further.",
+tags: ["vlsm"]
+},
+{
+type: "mcq",
+q: "Which statement correctly contrasts IPv6 subnetting with IPv4?",
+options: ["IPv6 uses classes A through E", "IPv6 relies on 32-bit subnet masks", "IPv6 subnets hold fewer addresses than IPv4", "IPv6 borrows all host bits from the MAC", "IPv6 has no classes and uses no subnet masks"],
+answer: 4,
+explain: "Every IPv6 address is classless, masks do not exist, and one subnet already supplies 18 quintillion interface IDs.",
+tags: ["ipv6"]
+},
+{
+type: "mcq",
+q: "A large organization receives its own IPv6 site prefix from its ISP. Which length is it?",
+options: ["/32", "/48", "/56", "/64", "/128"],
+answer: 1,
+explain: "ISPs take /32s from the RIR, hand large customers /48s, and give smaller sites /56 or /64.",
+tags: ["ipv6"]
+},
+{
+type: "mcq",
+q: "An enterprise splits its 16-bit Subnet ID into an 8-bit subsite plus an 8-bit subnet. How many total subnets can it address?",
+options: ["256", "512", "4,096", "65,536", "18 quintillion"],
+answer: 3,
+explain: "256 subsites times 256 subnets each equals the full 65,536 combinations, organized hierarchically.",
+tags: ["ipv6", "subnet-id"]
+},
+{
+type: "tf",
+q: "Endpoint devices are generally aware of the VLAN infrastructure carrying their frames.",
+answer: false,
+explain: "Hosts send ordinary frames; the switch adds, interprets, and strips 802.1Q tags without the endpoints knowing.",
+tags: ["vlan"]
+},
+{
+type: "tf",
+q: "Frames from the native VLAN cross a trunk without an 802.1Q tag.",
+answer: true,
+explain: "The trunk leaves native-VLAN frames untagged, which is why both ends must agree on which VLAN is native.",
+tags: ["native-vlan"]
+},
+{
+type: "mcq",
+q: "Two PCs share one switch but sit in different VLANs. How does a file move between them?",
+options: ["Through the router via inter-VLAN routing", "Directly through the switch backplane", "Over a trunk out to the Internet", "By stripping the destination IP address", "It cannot move at all"],
+answer: 0,
+explain: "Separate broadcast domains never switch locally to each other; the router or a Layer 3 SVI path must route between them.",
+tags: ["inter-vlan-routing"]
+},
+{
+type: "fill",
+q: "How many subnets can an IPv6 /56 site prefix create?",
+answer: "256",
+accepts: ["256 subnets"],
+explain: "Eight controllable Subnet ID bits yield 256 subnets; a /48 yields 65,536 and a /64 yields one.",
+tags: ["ipv6"]
+},
+{
+type: "fill",
+q: "What is the decimal value of the binary number 11111111?",
+answer: "255",
+explain: "Eight 1-bits total 255, the broadcast-octet value worth memorizing for mask math.",
+tags: ["binary"]
+},
+{
+type: "multi",
+q: "Which services can UDP forwarding centralize across subnets?",
+options: [
+"DHCP",
+"DNS",
+"NTP",
+"TFTP",
+"SSH"
+],
+answer: [0, 1, 2, 3],
+explain: "Relay agents forward UDP broadcasts such as DHCP (port 67), DNS, NTP (port 123), and TFTP to a helper address; SSH rides TCP instead.",
+tags: ["udp-forwarding"]
 }
 ]
 });
