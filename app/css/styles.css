@@ -2437,6 +2437,87 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   outline: 1px solid color-mix(in srgb, var(--accent-amber) 35%, transparent);
 }
 
+/* ── Port reference ───────────────────────────────────────── */
+.ports-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+.ports-toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-left: auto;
+}
+.ports-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ports-sort-select { width: auto; padding: 0.35rem 0.6rem; font-size: 0.85rem; }
+.ports-hint { font-size: 0.8rem; margin-bottom: 0.6rem; }
+.ports-table .port-row { cursor: pointer; }
+.ports-table .port-row:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; }
+.port-group-row td {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border);
+}
+.port-alt { font-size: 0.82rem; margin-bottom: 0.2rem; }
+.port-alt:last-child { margin-bottom: 0; }
+.port-alt strong { color: var(--text-primary); }
+.port-alt-cell { min-width: 12rem; }
+.port-actions { width: 2.5rem; text-align: right; white-space: nowrap; }
+.port-del { color: var(--text-muted); padding: 0.2rem 0.5rem; }
+.port-del:hover { color: var(--accent-red); background: var(--accent-red-dim); }
+.port-custom-chip { margin-left: 0.4rem; font-size: 0.62rem; }
+.port-detail-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+.port-detail-alt {
+  padding: 0.45rem 0.7rem;
+  margin-bottom: 0.45rem;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+}
+.port-detail-body { margin-top: 0.75rem; }
+.port-detail-body p { margin: 0 0 0.55rem; }
+.port-detail-body ul, .port-detail-body ol { padding-left: 1.3em; margin: 0 0 0.55rem; }
+.port-detail-body pre {
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.8rem;
+  overflow-x: auto;
+  margin: 0 0 0.6rem;
+}
+.port-detail-body code { font-family: var(--font-mono); font-size: 0.82rem; }
+.port-detail-body table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-bottom: 0.6rem; }
+.port-detail-body th, .port-detail-body td { border: 1px solid var(--border-subtle); padding: 0.35rem 0.6rem; text-align: left; }
+.port-detail-foot { font-size: 0.78rem; margin-top: 0.75rem; }
+.port-form .form-group { margin-bottom: 0.7rem; }
+.port-form .form-group label { display: block; font-size: 0.8rem; margin-bottom: 0.25rem; }
+.port-form-detail { min-height: 5.5rem; font-family: var(--font-mono); font-size: 0.82rem; }
+.port-form-error { min-height: 1.2em; font-size: 0.84rem; margin-bottom: 0.4rem; }
+@media (max-width: 720px) {
+  .port-alt-cell { min-width: 0; }
+  .ports-toolbar-right { margin-left: 0; }
+}
+
 /* ── Stats charts ─────────────────────────────────────────── */
 .sparkline-wrap { height: 64px; }
 .activity-chart { width: 100%; height: 120px; }

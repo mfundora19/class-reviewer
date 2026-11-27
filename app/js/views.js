@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.6.0 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.7.0 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -4483,29 +4483,220 @@
 
     var portPanel = el('div', { className: 'tool-panel', role: 'tabpanel', id: 'tool-panel-ports', 'aria-labelledby': 'tool-tab-ports' });
     panels.ports = portPanel;
-    var portSearch = el('input', { className: 'form-control mb-2', type: 'search', placeholder: 'Search ports…', 'aria-label': 'Search ports', style: { maxWidth: '280px' } });
-    portPanel.appendChild(portSearch);
-    var portTable = el('table', { className: 'ref-table' });
-    portTable.appendChild(el('thead', {}, [el('tr', {}, [el('th', { text: 'Port' }), el('th', { text: 'Service' }), el('th', { text: 'Description' })])]));
+    var portSort = 'port';
+    try { portSort = window.localStorage.getItem('reviewapp.v1.ports.sort') || 'port'; } catch (e) { portSort = 'port'; }
+    if (['port', 'category', 'alpha'].indexOf(portSort) < 0) portSort = 'port';
+    var portToolbar = el('div', { className: 'ports-toolbar' });
+    var portSearch = el('input', { className: 'form-control', type: 'search', placeholder: 'Search ports…', 'aria-label': 'Search ports', style: { maxWidth: '280px' } });
+    var portSortWrap = el('label', { className: 'ports-sort' });
+    portSortWrap.appendChild(el('span', { text: 'Sort' }));
+    var portSortSel = el('select', { className: 'form-control ports-sort-select', 'aria-label': 'Sort ports' }, [
+      el('option', { value: 'port', text: 'Port number' }),
+      el('option', { value: 'category', text: 'Category' }),
+      el('option', { value: 'alpha', text: 'Service A–Z' })
+    ]);
+    portSortSel.value = portSort;
+    portSortWrap.appendChild(portSortSel);
+    var portAddBtn = el('button', { className: 'btn btn-secondary btn-sm', type: 'button', text: '+ Add port' });
+    var portResetBtn = el('button', { className: 'btn btn-ghost btn-sm', type: 'button', text: 'Reset', title: 'Remove custom ports and restore deleted ones' });
+    portToolbar.appendChild(portSearch);
+    portToolbar.appendChild(el('div', { className: 'ports-toolbar-right' }, [portSortWrap, portAddBtn, portResetBtn]));
+    portPanel.appendChild(portToolbar);
+    var portCount = el('div', { className: 'text-muted ports-hint' });
+    portPanel.appendChild(portCount);
+    var portTable = el('table', { className: 'ref-table ports-table' });
+    portTable.appendChild(el('thead', {}, [el('tr', {}, [
+      el('th', { text: 'Port' }), el('th', { text: 'Service' }), el('th', { text: 'Description' }),
+      el('th', { text: 'Also on this port' }), el('th', { text: '', 'aria-label': 'Actions' })
+    ])]));
     var portBody = el('tbody');
     portTable.appendChild(portBody);
     portPanel.appendChild(portTable);
+    function portSearchText(p) {
+      var parts = [p.port, p.name, p.desc, p.cat, p.detail];
+      (p.alt || []).forEach(function (a) { parts.push(a.name); parts.push(a.desc); });
+      return parts.join(' ').toLowerCase();
+    }
+    function openPortDetail(p) {
+      var id = App.tools.portIdOf(p);
+      var body = el('div', { className: 'port-detail' });
+      body.appendChild(el('div', { className: 'port-detail-meta' }, [
+        el('span', { className: 'chip chip-muted mono', text: String(p.port) }),
+        el('span', { className: 'chip', text: p.cat || 'Other' }),
+        p.custom ? el('span', { className: 'chip chip-green', text: 'Custom' }) : null
+      ]));
+      body.appendChild(el('p', { html: inlineHtml(p.desc) }));
+      (p.alt || []).forEach(function (a) {
+        body.appendChild(el('div', { className: 'port-detail-alt' }, [
+          el('strong', { text: a.name + '  ' }),
+          el('span', { html: inlineHtml(a.desc) })
+        ]));
+      });
+      if (p.detail && String(p.detail).trim()) {
+        body.appendChild(el('div', { className: 'port-detail-body', html: App.markdown.render(p.detail) }));
+      } else {
+        body.appendChild(el('p', { className: 'text-muted', text: 'No extended notes for this service yet.' }));
+      }
+      if (!p.custom) {
+        body.appendChild(el('p', { className: 'text-muted port-detail-foot', text: 'Built-in entry — the extended note above ships with the app.' }));
+      } else {
+        var delBtn = el('button', {
+          className: 'btn btn-danger btn-sm', text: 'Delete this port',
+          onClick: function () {
+            if (!confirm('Delete port ' + p.port + ' — ' + p.name + '?')) return;
+            App.tools.deletePort(id);
+            App.core.closeModal();
+            renderPorts(portSearch.value);
+            App.toast('Port deleted', 'info');
+          }
+        });
+        body.appendChild(el('div', { className: 'mt-2' }, [delBtn]));
+      }
+      App.core.openModal(body, { title: 'Port ' + p.port + ' — ' + p.name });
+    }
+    function openPortForm() {
+      var cats = (App.tools.getPortCategories ? App.tools.getPortCategories() : []).concat(['Other']);
+      var fPort = el('input', { className: 'form-control mono', type: 'text', placeholder: 'e.g. 8080 or 20-21' });
+      var fName = el('input', { className: 'form-control', type: 'text', placeholder: 'e.g. HTTP-Alt' });
+      var fDesc = el('input', { className: 'form-control', type: 'text', placeholder: 'Short description' });
+      var fCat = el('select', { className: 'form-control' }, cats.map(function (c) { return el('option', { value: c, text: c }); }));
+      var fAltName = el('input', { className: 'form-control', type: 'text', placeholder: 'Optional — e.g. Proxy' });
+      var fAltDesc = el('input', { className: 'form-control', type: 'text', placeholder: 'Optional — what the other service does' });
+      var fDetail = el('textarea', { className: 'form-control port-form-detail', placeholder: 'Optional extended notes in Markdown (supports **bold**, `code`, ```blocks```, lists, tables)…', rows: '5' });
+      var err = el('div', { className: 'text-red port-form-error', role: 'status' });
+      var saveBtn = el('button', { className: 'btn btn-primary', text: 'Save port' });
+      var cancelBtn = el('button', { className: 'btn btn-secondary', text: 'Cancel' });
+      var body = el('div', { className: 'port-form' }, [
+        el('div', { className: 'form-group' }, [el('label', { text: 'Port *' }), fPort]),
+        el('div', { className: 'form-group' }, [el('label', { text: 'Service *' }), fName]),
+        el('div', { className: 'form-group' }, [el('label', { text: 'Description *' }), fDesc]),
+        el('div', { className: 'form-group' }, [el('label', { text: 'Category' }), fCat]),
+        el('div', { className: 'form-group' }, [el('label', { text: 'Also on this port (service)' }), fAltName]),
+        el('div', { className: 'form-group' }, [el('label', { text: 'Also on this port (description)' }), fAltDesc]),
+        el('div', { className: 'form-group' }, [el('label', { text: 'Extended notes (Markdown, optional)' }), fDetail]),
+        err,
+        el('div', { className: 'backup-modal-actions' }, [cancelBtn, saveBtn])
+      ]);
+      App.core.openModal(body, { title: 'Add port' });
+      cancelBtn.addEventListener('click', function () { App.core.closeModal(); });
+      saveBtn.addEventListener('click', function () {
+        var alt = [];
+        if (fAltName.value.trim() || fAltDesc.value.trim()) alt.push({ name: fAltName.value.trim(), desc: fAltDesc.value.trim() });
+        var r = App.tools.addCustomPort({
+          port: fPort.value, name: fName.value, desc: fDesc.value,
+          cat: fCat.value, alt: alt, detail: fDetail.value
+        });
+        if (r.error) { err.textContent = r.error; return; }
+        App.core.closeModal();
+        renderPorts(portSearch.value);
+        App.toast('Port ' + r.entry.port + ' — ' + r.entry.name + ' added', 'success');
+      });
+    }
     function renderPorts(q) {
       portBody.innerHTML = '';
       q = (q || '').toLowerCase();
       var hl = App.tools.getHighlightPort();
-      App.tools.getPorts().filter(function (p) {
+      var list = App.tools.getPorts().filter(function (p) {
         if (!q) return true;
-        return (p.port + ' ' + p.name + ' ' + p.desc).toLowerCase().indexOf(q) >= 0;
-      }).forEach(function (p) {
-        var tr = el('tr', { className: (hl && String(p.port).indexOf(String(hl)) >= 0) ? 'highlight' : '' });
+        return portSearchText(p).indexOf(q) >= 0;
+      });
+      function numOf(p) { return App.tools.portNumOf(p.port); }
+      if (portSort === 'alpha') {
+        list.sort(function (a, b) {
+          var an = String(a.name).toLowerCase(), bn = String(b.name).toLowerCase();
+          if (an < bn) return -1;
+          if (an > bn) return 1;
+          return numOf(a) - numOf(b);
+        });
+      } else if (portSort === 'category') {
+        var order = {};
+        (App.tools.getPortCategories ? App.tools.getPortCategories() : []).forEach(function (c, i) { order[c] = i; });
+        list.sort(function (a, b) {
+          var ao = order[a.cat] != null ? order[a.cat] : 999;
+          var bo = order[b.cat] != null ? order[b.cat] : 999;
+          if (ao !== bo) return ao - bo;
+          if ((a.cat || '') !== (b.cat || '')) return String(a.cat) < String(b.cat) ? -1 : 1;
+          return numOf(a) - numOf(b);
+        });
+      } else {
+        list.sort(function (a, b) { return numOf(a) - numOf(b); });
+      }
+      portCount.textContent = list.length + ' service' + (list.length === 1 ? '' : 's') + ' · click a row for details & examples';
+      portResetBtn.style.display = App.tools.hasPortCustomizations() ? '' : 'none';
+      var lastCat = null;
+      list.forEach(function (p) {
+        if (portSort === 'category' && (p.cat || 'Other') !== lastCat) {
+          lastCat = p.cat || 'Other';
+          var gr = el('tr', { className: 'port-group-row' });
+          gr.appendChild(el('td', { colspan: '5', text: lastCat }));
+          portBody.appendChild(gr);
+        }
+        var id = App.tools.portIdOf(p);
+        var tr = el('tr', {
+          className: 'port-row' + ((hl && String(p.port).indexOf(String(hl)) >= 0) ? ' highlight' : ''),
+          tabindex: '0',
+          title: 'Open details',
+          onClick: function (e) {
+            if (e && e.target && e.target.closest && e.target.closest('.port-del')) return;
+            openPortDetail(p);
+          },
+          onKeydown: function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPortDetail(p); }
+          }
+        });
         tr.appendChild(el('td', { className: 'mono', text: p.port }));
-        tr.appendChild(el('td', { text: p.name }));
+        tr.appendChild(el('td', {}, [
+          el('span', { text: p.name }),
+          p.custom ? el('span', { className: 'chip chip-green port-custom-chip', text: 'custom' }) : null
+        ]));
         tr.appendChild(el('td', { html: inlineHtml(p.desc) }));
+        var altTd = el('td', { className: 'port-alt-cell' });
+        if (p.alt && p.alt.length) {
+          p.alt.forEach(function (a) {
+            altTd.appendChild(el('div', { className: 'port-alt' }, [
+              el('strong', { text: a.name }),
+              document.createTextNode(' — '),
+              el('span', { html: inlineHtml(a.desc) })
+            ]));
+          });
+        } else {
+          altTd.appendChild(el('span', { className: 'text-muted', text: '—' }));
+        }
+        tr.appendChild(altTd);
+        var del = el('button', {
+          className: 'btn btn-ghost btn-sm port-del', type: 'button', text: '✕',
+          title: 'Delete ' + p.port + ' — ' + p.name,
+          'aria-label': 'Delete port ' + p.port + ' ' + p.name,
+          onClick: function (e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            if (!confirm('Delete port ' + p.port + ' — ' + p.name + '?')) return;
+            App.tools.deletePort(id);
+            renderPorts(portSearch.value);
+            App.toast('Port deleted', 'info');
+          }
+        });
+        tr.appendChild(el('td', { className: 'port-actions' }, [del]));
         portBody.appendChild(tr);
       });
+      if (!list.length) {
+        var empty = el('tr');
+        empty.appendChild(el('td', { colspan: '5', className: 'text-muted', text: 'No ports match this search.' }));
+        portBody.appendChild(empty);
+      }
     }
-    renderPorts();
+    portSortSel.addEventListener('change', function () {
+      portSort = portSortSel.value;
+      try { window.localStorage.setItem('reviewapp.v1.ports.sort', portSort); } catch (e) {}
+      renderPorts(portSearch.value);
+    });
+    portAddBtn.addEventListener('click', openPortForm);
+    portResetBtn.addEventListener('click', function () {
+      if (!confirm('Remove all custom ports and restore deleted built-in ports?')) return;
+      App.tools.resetPorts();
+      renderPorts(portSearch.value);
+      App.toast('Port reference reset', 'info');
+    });
+    renderPorts('');
     portSearch.addEventListener('input', function () { renderPorts(portSearch.value); });
     if (App.tools.getHighlightPort()) activateTab('ports');
     root.appendChild(portPanel);
@@ -5035,7 +5226,7 @@
     root.appendChild(el('div', { className: 'settings-section', text: 'About' }));
     var about = el('div', { className: 'panel' });
     about.appendChild(el('div', { className: 'label-upper mb-1', text: 'About' }));
-    about.appendChild(el('p', { text: 'ReviewApp v1.6.0 — offline study hub for CompTIA Linux+ and Network+.' }));
+    about.appendChild(el('p', { text: 'ReviewApp v1.7.0 — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted', style: { fontSize: '0.85rem' }, text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
     var c = App.content.counts();
     about.appendChild(el('p', { className: 'mono text-muted mt-1', style: { fontSize: '0.8rem' }, text: 'Loaded: ' + c.questions + 'Q · ' + c.flashcards + 'C · ' + c.notes + 'N' }));

@@ -463,7 +463,8 @@
     if (App.tools) {
       var ports = App.tools.getPorts ? App.tools.getPorts() : [];
       ports.forEach(function (p) {
-        var text = p.port + ' ' + p.name + ' ' + (p.desc || '');
+        var altText = ((p.alt || []).map(function (a) { return a.name + ' ' + a.desc; }).join(' '));
+        var text = p.port + ' ' + p.name + ' ' + (p.desc || '') + ' ' + (p.cat || '') + ' ' + altText;
         if (text.toLowerCase().indexOf(q) >= 0) {
           results.push({
             group: 'Ports',
