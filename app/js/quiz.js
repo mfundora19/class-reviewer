@@ -1145,8 +1145,7 @@
       results.push({ question: q, userAnswer: ua, correct: ok });
     });
     var score = Math.round((correctCount / examSession.questions.length) * 100);
-    var settings = App.store.getSettings();
-    var threshold = (settings.passThreshold && settings.passThreshold[examSession.cert]) || 70;
+    var threshold = App.store.getPassThreshold(examSession.cert);
     var passed = score >= threshold;
 
     var attempt = {

@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.7.0 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.7.1 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -2298,8 +2298,7 @@
     var answers = App.store.getAnswers({ cert: certId });
     var reviews = App.store.getCardReviews({ cert: certId });
     var exams = App.store.getExams(certId);
-    var settings = App.store.getSettings();
-    var threshold = (settings.passThreshold && settings.passThreshold[certId]) || 70;
+    var threshold = App.store.getPassThreshold(certId);
 
     function pct(correct, total) { return total ? Math.round((correct / total) * 100) : null; }
     function dayStart(ts) { var d = new Date(ts || Date.now()); d.setHours(0, 0, 0, 0); return d.getTime(); }
@@ -3147,7 +3146,7 @@
       if (flashNow != null && flashOldRate != null && Math.abs(flashNow - flashOldRate) >= 3) insightsData.push({ tone: flashNow < flashOldRate ? 'good' : 'warn', icon: flashNow < flashOldRate ? '↓' : '↑', title: flashNow < flashOldRate ? 'Flashcard retention is improving' : 'Flashcards need reinforcement', text: 'Again rate moved from ' + flashOldRate + '% to ' + flashNow + '% in the selected period.', action: 'Open Flashcards', fn: function () { App.core.navigate('#/flashcards'); } });
       if (!insightsData.length && best) insightsData.push({ tone: 'good', icon: '✓', title: best.title + ' is a strength', text: best.accuracy + '% accuracy across ' + best.qAnswers.length + ' question attempts.', action: 'Keep practicing', fn: function () { launchChapter('quiz', best); } });
       if (exams.length) {
-        var threshold = (App.store.getSettings().passThreshold && App.store.getSettings().passThreshold[certId]) || 70;
+        var threshold = App.store.getPassThreshold(certId);
         var recentExams = exams.slice(0, 3);
         var passedRecent = recentExams.filter(function (e) { return e.passed; }).length;
         insightsData.push({ tone: passedRecent === recentExams.length ? 'good' : 'neutral', icon: passedRecent === recentExams.length ? '✓' : 'i', title: passedRecent === recentExams.length ? 'Exam trend is on target' : 'Exam practice still has room', text: compactNumber(passedRecent) + ' of ' + compactNumber(recentExams.length) + ' recent simulations passed the ' + threshold + '% threshold.', action: 'View exam analysis', fn: function () { var target = rootPage.querySelector('.stats-exam-section'); if (target) target.scrollIntoView({ behavior: App.core.motionEnabled() ? 'smooth' : 'auto' }); } });
@@ -3298,7 +3297,7 @@
       var examSection = section('Exam Simulation', 'Exam performance', exams.length ? compactNumber(exams.length) + ' recorded simulations' : 'No simulations recorded yet', 'stats-exam-section');
       if (!exams.length) examSection.appendChild(emptyPanel('No exam history yet', 'Complete an Exam Simulation to see score trend, pass rate, and readiness.'));
       else {
-        var threshold = (App.store.getSettings().passThreshold && App.store.getSettings().passThreshold[certId]) || 70;
+        var threshold = App.store.getPassThreshold(certId);
         var avgScore = Math.round(exams.reduce(function (sum, e) { return sum + (e.score || 0); }, 0) / exams.length);
         var bestScore = Math.max.apply(null, exams.map(function (e) { return e.score || 0; }));
         var passed = exams.filter(function (e) { return e.passed; }).length;
@@ -5125,92 +5124,113 @@
     return panel;
   }
 
+  // Settings row: label + description on the left, control on the right.
+  function settingRow(title, desc, control) {
+    var row = el('div', { className: 'setting-row' });
+    row.appendChild(el('div', { className: 'setting-row-copy' }, [
+      el('strong', { text: title }),
+      el('p', { className: 'text-muted', text: desc })
+    ]));
+    row.appendChild(el('div', { className: 'setting-row-control' }, [control]));
+    return row;
+  }
+
+  // Joined pill control for small exclusive choices.
+  function segmentedControl(options, current, onPick, ariaLabel) {
+    var group = el('div', { className: 'segmented', role: 'group', 'aria-label': ariaLabel });
+    options.forEach(function (opt) {
+      var isOn = opt.value === current;
+      group.appendChild(el('button', {
+        className: 'seg-btn' + (isOn ? ' on' : ''),
+        type: 'button',
+        text: opt.label,
+        'aria-pressed': isOn ? 'true' : 'false',
+        onClick: function () { onPick(opt.value); }
+      }));
+    });
+    return group;
+  }
+
   function viewSettings(root) {
-    root.appendChild(el('h1', { text: 'Settings' }));
+    function refresh() { root.innerHTML = ''; viewSettings(root); }
     var settings = App.store.getSettings();
+
+    root.appendChild(el('div', { className: 'settings-head' }, [
+      el('h1', { text: 'Settings' }),
+      el('p', { className: 'settings-sub', text: 'Personalize the look, study rules and data of ReviewApp on this device.' })
+    ]));
 
     // ── Appearance ──
     root.appendChild(el('div', { className: 'settings-section', text: 'Appearance' }));
     root.appendChild(buildThemePicker(settings, root));
 
-    var accessPanel = el('div', { className: 'panel mb-3' });
-    accessPanel.appendChild(el('div', { className: 'label-upper mb-1', text: 'Text size' }));
-    accessPanel.appendChild(el('p', { className: 'text-muted mb-2', text: 'Choose a comfortable reading size. This setting applies across the app and is saved on this device.' }));
-    var sizeRow = el('div', { className: 'flex gap-sm', role: 'group', 'aria-label': 'Text size' });
-    ['small', 'medium', 'large'].forEach(function (size) {
-      var isCurrent = (settings.textSize || 'medium') === size;
-      sizeRow.appendChild(el('button', {
-        className: 'btn ' + (isCurrent ? 'btn-primary' : 'btn-secondary') + ' btn-sm',
-        text: size.charAt(0).toUpperCase() + size.slice(1),
-        'aria-pressed': isCurrent ? 'true' : 'false',
-        onClick: function () {
-          settings.textSize = size;
-          App.store.saveSettings(settings);
-          App.core.applyTextSize(size);
-          root.innerHTML = '';
-          viewSettings(root);
-        }
-      }));
-    });
-    accessPanel.appendChild(sizeRow);
-    root.appendChild(accessPanel);
-
-    var motionPanel = el('div', { className: 'panel mb-3' });
-    motionPanel.appendChild(el('div', { className: 'label-upper mb-1', text: 'Animations' }));
-    motionPanel.appendChild(el('p', { className: 'text-muted mb-2', text: 'Smooth transitions and micro-interactions across the app. Turn off for an instantly static interface.' }));
-    var motionRow = el('div', { className: 'flex gap-sm', role: 'group', 'aria-label': 'Animations' });
+    var displayPanel = el('div', { className: 'panel settings-card mb-3' });
+    displayPanel.appendChild(settingRow('Text size', 'Comfortable reading size across the whole app.', segmentedControl(
+      [{ label: 'Small', value: 'small' }, { label: 'Medium', value: 'medium' }, { label: 'Large', value: 'large' }],
+      settings.textSize || 'medium',
+      function (v) {
+        settings.textSize = v;
+        App.store.saveSettings(settings);
+        App.core.applyTextSize(v);
+        refresh();
+      },
+      'Text size'
+    )));
+    displayPanel.appendChild(el('div', { className: 'setting-divider' }));
     var motionOn = settings.animations !== false;
-    [['On', true], ['Off', false]].forEach(function (opt) {
-      var isCurrent = motionOn === opt[1];
-      motionRow.appendChild(el('button', {
-        className: 'btn ' + (isCurrent ? 'btn-primary' : 'btn-secondary') + ' btn-sm',
-        text: opt[0],
-        'aria-pressed': isCurrent ? 'true' : 'false',
-        onClick: function () {
-          settings.animations = opt[1];
-          App.store.saveSettings(settings);
-          App.core.applyMotion();
-          root.innerHTML = '';
-          viewSettings(root);
-        }
-      }));
-    });
-    motionPanel.appendChild(motionRow);
-    root.appendChild(motionPanel);
+    displayPanel.appendChild(settingRow('Animations', 'Smooth transitions and micro-interactions. Off means instantly static.', segmentedControl(
+      [{ label: 'On', value: true }, { label: 'Off', value: false }],
+      motionOn,
+      function (v) {
+        settings.animations = v;
+        App.store.saveSettings(settings);
+        App.core.applyMotion();
+        refresh();
+      },
+      'Animations'
+    )));
+    root.appendChild(displayPanel);
 
     // ── Study ──
     root.appendChild(el('div', { className: 'settings-section', text: 'Study' }));
-    var threshPanel = el('div', { className: 'panel mb-3' });
-    threshPanel.appendChild(el('div', { className: 'label-upper mb-1', text: 'Exam pass threshold' }));
-    if (!settings.passThreshold) settings.passThreshold = {};
-    App.content.getCerts().forEach(function (c) {
-      var row = el('div', { className: 'form-group mb-1' });
-      var thresh = stepperField({ id: 'thresh-' + c.id, min: '1', max: '100', value: String(settings.passThreshold[c.id] || 70) });
-      thresh.el.style.maxWidth = '180px';
-      thresh.input.addEventListener('change', function () {
-        settings.passThreshold[c.id] = parseInt(thresh.input.value, 10) || 70;
-        App.store.saveSettings(settings);
-        App.toast('Threshold saved', 'success', 1500);
-      });
-      row.appendChild(el('label', { for: 'thresh-' + c.id, text: c.name }));
-      row.appendChild(thresh.el);
-      threshPanel.appendChild(row);
+    var threshPanel = el('div', { className: 'panel settings-card mb-3' });
+    var heroNum = el('div', { className: 'threshold-num' });
+    function paintHero(v) {
+      heroNum.innerHTML = '';
+      heroNum.appendChild(el('span', { text: String(v) }));
+      heroNum.appendChild(el('span', { className: 'threshold-pct', text: '%' }));
+    }
+    paintHero(App.store.getPassThreshold());
+    var thresh = stepperField({ id: 'thresh-all', min: '1', max: '100', value: String(App.store.getPassThreshold()) });
+    thresh.el.classList.add('threshold-stepper');
+    thresh.input.addEventListener('change', function () {
+      var v = parseInt(thresh.input.value, 10);
+      if (!isFinite(v)) v = App.store.getPassThreshold();
+      v = Math.max(1, Math.min(100, v));
+      thresh.input.value = String(v);
+      settings.passThreshold = v;
+      App.store.saveSettings(settings);
+      paintHero(v);
+      App.toast('Threshold saved — ' + v + '% for all certifications', 'success', 1500);
     });
+    threshPanel.appendChild(settingRow('Exam pass threshold', 'One bar for every certification. Simulations at or above it count as passed.', el('div', { className: 'threshold-hero' }, [heroNum, thresh.el])));
     root.appendChild(threshPanel);
 
     // ── Data ──
     root.appendChild(el('div', { className: 'settings-section', text: 'Data' }));
-    var contentPanel = el('div', { className: 'panel mb-3' });
-    contentPanel.appendChild(el('div', { className: 'label-upper mb-1', text: 'Content' }));
-    contentPanel.appendChild(el('button', { className: 'btn btn-secondary btn-sm mb-2', text: 'Reload from certifications/', onClick: function () { App.content.reload(); } }));
-    contentPanel.appendChild(el('p', { className: 'text-muted mb-1', style: { fontSize: '0.85rem' }, text: 'Deep scan: pick the certifications folder to load content without a web server.' }));
+    var contentPanel = el('div', { className: 'panel settings-card mb-3' });
     var fileInp = el('input', { type: 'file', webkitdirectory: 'true', multiple: 'true', style: { display: 'none' }, id: 'deep-scan-input' });
     var saveSnap = el('input', { type: 'checkbox', id: 'save-snap' });
-    contentPanel.appendChild(el('label', { style: { display: 'flex', gap: '0.4rem', alignItems: 'center', marginBottom: '0.5rem', fontSize: '0.88rem' } }, [
-      saveSnap, document.createTextNode('Save snapshot to IndexedDB (survives refresh)')
-    ]));
+    contentPanel.appendChild(settingRow('Study content', 'Reload the bundled certifications folder.', el('button', { className: 'btn btn-secondary btn-sm', text: 'Reload', onClick: function () { App.content.reload(); } })));
+    contentPanel.appendChild(el('div', { className: 'setting-divider' }));
+    var deepControl = el('div', { className: 'deep-control' }, [
+      el('label', { className: 'deep-scan-check' }, [
+        saveSnap, el('span', { text: 'Save snapshot to IndexedDB (survives refresh)' })
+      ]),
+      el('button', { className: 'btn btn-secondary btn-sm', text: 'Deep-scan folder…', onClick: function () { fileInp.click(); } })
+    ]);
+    contentPanel.appendChild(settingRow('Deep scan', 'Pick the certifications folder to load content without a web server.', deepControl));
     contentPanel.appendChild(fileInp);
-    contentPanel.appendChild(el('button', { className: 'btn btn-secondary btn-sm', text: 'Deep-scan folder…', onClick: function () { fileInp.click(); } }));
     fileInp.addEventListener('change', function () {
       if (!fileInp.files || !fileInp.files.length) return;
       App.content.deepScan(fileInp.files, saveSnap.checked, function (found) {
@@ -5224,12 +5244,19 @@
 
     // ── About ──
     root.appendChild(el('div', { className: 'settings-section', text: 'About' }));
-    var about = el('div', { className: 'panel' });
-    about.appendChild(el('div', { className: 'label-upper mb-1', text: 'About' }));
-    about.appendChild(el('p', { text: 'ReviewApp v1.7.0 — offline study hub for CompTIA Linux+ and Network+.' }));
-    about.appendChild(el('p', { className: 'text-muted', style: { fontSize: '0.85rem' }, text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
+    var about = el('div', { className: 'panel settings-card' });
+    about.appendChild(el('div', { className: 'about-head' }, [
+      el('div', { className: 'label-upper', text: 'About' }),
+      el('span', { className: 'chip chip-green mono', text: 'v1.7.1' })
+    ]));
+    about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
+    about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
     var c = App.content.counts();
-    about.appendChild(el('p', { className: 'mono text-muted mt-1', style: { fontSize: '0.8rem' }, text: 'Loaded: ' + c.questions + 'Q · ' + c.flashcards + 'C · ' + c.notes + 'N' }));
+    var aboutChips = el('div', { className: 'about-chips' });
+    aboutChips.appendChild(el('span', { className: 'chip chip-muted mono', text: c.questions + ' questions' }));
+    aboutChips.appendChild(el('span', { className: 'chip chip-muted mono', text: c.flashcards + ' flashcards' }));
+    aboutChips.appendChild(el('span', { className: 'chip chip-muted mono', text: c.notes + ' notes' }));
+    about.appendChild(aboutChips);
     var attribution = el('div', { className: 'about-attribution' });
     var codeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     codeIcon.setAttribute('width', '13');

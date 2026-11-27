@@ -21,7 +21,7 @@
     theme: 'monokai',
     textSize: 'medium',
     animations: true,
-    passThreshold: { 'linux-plus': 70, 'network-plus': 70 },
+    passThreshold: 85,
     lastStudy: null,
     sidebarCollapsed: false
   };
@@ -142,7 +142,7 @@
     }
     if (directTheme) settings.theme = directTheme;
     if (directSidebar != null) settings.sidebarCollapsed = directSidebar === '1';
-    if (!isObject(settings.passThreshold)) settings.passThreshold = clone(DEFAULT_SETTINGS.passThreshold);
+    settings.passThreshold = normalizePassThreshold(settings.passThreshold);
     return settings;
   }
 
@@ -808,6 +808,23 @@
   }
 
   /* ── Settings ───────────────────────────────────────────── */
+  // A single pass threshold applies to every certification (default 85).
+  // Legacy per-certification objects ({ certId: number }) migrate to their
+  // highest value so no existing setup becomes easier to pass.
+  function normalizePassThreshold(value) {
+    if (typeof value === 'number' && isFinite(value)) {
+      return Math.max(1, Math.min(100, Math.round(value)));
+    }
+    if (isObject(value)) {
+      var vals = Object.keys(value).map(function (k) { return Number(value[k]); })
+        .filter(function (n) { return isFinite(n); });
+      if (vals.length) return Math.max(1, Math.min(100, Math.round(Math.max.apply(null, vals))));
+    }
+    return 85;
+  }
+
+  function getPassThreshold() { return normalizePassThreshold(memory.settings.passThreshold); }
+
   function getSettings() { return memory.settings; }
   function saveSettings(settings) {
     memory.settings = normalizeSettings(settings, null, null, []);
@@ -964,6 +981,7 @@
     savePersonalNote: savePersonalNote,
     deletePersonalNote: deletePersonalNote,
     getSettings: getSettings,
+    getPassThreshold: getPassThreshold,
     saveSettings: saveSettings,
     setLastStudy: setLastStudy,
     addTimeOnTask: addTimeOnTask,
