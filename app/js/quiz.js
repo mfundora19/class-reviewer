@@ -283,6 +283,49 @@
     return ordered;
   }
 
+  // The question order of the most recent quiz per scope, kept for the page
+  // lifetime so repeating a quiz never replays the exact same sequence.
+  // Keyed by mode + cert + chapter (or 'mixed' when a pool spans chapters).
+  var lastQuizOrderByScope = {};
+
+  function quizScopeKey(questions, config) {
+    var chapter = null;
+    var mixed = false;
+    (questions || []).forEach(function (q) {
+      var ch = q && q._chapter != null ? String(q._chapter) : '';
+      if (chapter == null) chapter = ch;
+      else if (ch !== chapter) mixed = true;
+    });
+    return [(config && config.mode) || 'quiz', (config && config.cert) || '', mixed ? 'mixed' : (chapter || '')].join('|');
+  }
+
+  function orderSignature(ordered) {
+    return ordered.map(function (q) { return q && q._id != null ? q._id : (q && q.q); }).join('');
+  }
+
+  // A fresh shuffle can coincidentally reproduce the previous attempt's
+  // order (realistic only for tiny pools). Reshuffle until it differs, with
+  // a deterministic swap of the first two as fallback — mirroring the
+  // flashcard shuffle control — so a repeated chapter quiz always feels new.
+  function freshQuestionOrder(questions, scopeKey) {
+    var ordered = randomizeQuestionOrder(questions);
+    if (ordered.length < 2) return ordered;
+    var last = lastQuizOrderByScope[scopeKey];
+    var attempts = 0;
+    while (last != null && orderSignature(ordered) === last && attempts < 10) {
+      ordered = randomizeQuestionOrder(questions);
+      attempts++;
+    }
+    if (last != null && orderSignature(ordered) === last) {
+      ordered = ordered.slice();
+      var first = ordered[0];
+      ordered[0] = ordered[1];
+      ordered[1] = first;
+    }
+    lastQuizOrderByScope[scopeKey] = orderSignature(ordered);
+    return ordered;
+  }
+
   function prepareQuestion(raw) {
     var q = Object.assign({}, raw);
     q._origAnswer = q.answer;
@@ -409,7 +452,7 @@
       App.toast('No questions match your criteria', 'error');
       return null;
     }
-    questions = randomizeQuestionOrder(questions).map(prepareQuestion).filter(function (q) { return !q._invalid; });
+    questions = freshQuestionOrder(questions, quizScopeKey(questions, config)).map(prepareQuestion).filter(function (q) { return !q._invalid; });
     if (!questions.length) {
       App.toast('No valid questions match your criteria', 'error');
       return null;
