@@ -2,22 +2,13 @@ window.ReviewApp.content.register({
 type: "questions",
 cert: "network-plus",
 chapter: "Chapter 6: Wireless Networking",
-items: [
-{
+items: [{
 type: "mcq",
 q: "Which description matches a WLAN?",
 options: ["A LAN that carries frames through the air using RF waves", "A LAN built from fiber uplinks between switches", "A WAN that links branch offices over leased lines", "A VLAN that splits one switch into segments", "A PAN limited to one desk's peripherals"],
 answer: 0,
 explain: "A WLAN is a local area network whose medium is the air, carrying frames as radio frequency waves rather than electrical or optical signals in a cable.",
 tags: ["wlan", "wireless"]
-},
-{
-type: "mcq",
-q: "What frequency range does the FCC define as the wireless spectrum?",
-options: ["88 MHz to 108 MHz", "9 MHz to 300 MHz", "9 kHz to 300 GHz", "2.4 GHz to 6 GHz", "300 GHz to 3 THz"],
-answer: 2,
-explain: "The airwaves run from 9 kHz to 300 GHz. Wi-Fi occupies narrow slices of that much larger range.",
-tags: ["spectrum", "fcc"]
 },
 {
 type: "mcq",
@@ -34,13 +25,6 @@ options: ["2.4 GHz", "5 GHz", "6 GHz", "900 MHz", "60 GHz"],
 answer: 1,
 explain: "5 GHz already belongs to important radar users, so 802.11h adds DFS and TPC to keep Wi-Fi from interfering with them.",
 tags: ["5-ghz", "radar"]
-},
-{
-type: "tf",
-q: "Simultaneous transmissions on the same frequency force retransmissions that lower throughput.",
-answer: true,
-explain: "Same-frequency energy interferes, so frames arrive corrupted and must be sent again. Collisions are a direct performance drain.",
-tags: ["collision"]
 },
 {
 type: "mcq",
@@ -60,14 +44,6 @@ tags: ["dsss"]
 },
 {
 type: "mcq",
-q: "Which spread-spectrum technology does Wi-Fi use?",
-options: ["FHSS", "OFDMA", "CSMA/CD", "TDMA", "DSSS"],
-answer: 4,
-explain: "Wi-Fi uses DSSS, while Bluetooth is the chapter's FHSS example. OFDMA is a later multiuser technique, not the spread-spectrum method.",
-tags: ["dsss", "wifi"]
-},
-{
-type: "mcq",
 q: "How many channels does Bluetooth hop across?",
 options: ["11", "24", "79", "59", "14"],
 answer: 2,
@@ -81,14 +57,6 @@ options: ["It retransmits every frame twice for reliability", "It supplies the c
 answer: 1,
 explain: "One device is designated master and provides the clock that keeps every member hopping in step.",
 tags: ["bluetooth", "piconet"]
-},
-{
-type: "mcq",
-q: "Which advantage does FHSS hold over DSSS?",
-options: ["Higher throughput in clear environments", "More efficient use of the available bandwidth", "Support for 160 MHz bonded channels", "Better performance in crowded indoor spaces", "No need to synchronize devices"],
-answer: 3,
-explain: "FHSS is cheaper to implement and performs better in crowded indoor environments, though DSSS uses bandwidth more efficiently and pushes higher throughput.",
-tags: ["fhss", "dsss"]
 },
 {
 type: "fill",
@@ -113,14 +81,6 @@ options: ["Both channels transmit at double power", "Bonding uses a simpler modu
 answer: 2,
 explain: "The small bands at the top and bottom of each 20 MHz channel normally reserved as interference buffers can be reassigned to carry data once the channels are bonded.",
 tags: ["channel-bonding"]
-},
-{
-type: "mcq",
-q: "Which band is better suited to channel bonding?",
-options: ["5 GHz, which has more channels and less crowding", "2.4 GHz, whose longer wavelengths carry more data", "6 GHz, which is restricted to low-power devices", "900 MHz, which avoids radar entirely", "2.4 GHz, which offers 59 channels"],
-answer: 0,
-explain: "Bonding needs adjacent free channels. The 5 GHz band supplies more channels and less congestion than 2.4 GHz.",
-tags: ["channel-bonding", "5-ghz"]
 },
 {
 type: "mcq",
@@ -196,14 +156,6 @@ tags: ["rssi"]
 },
 {
 type: "mcq",
-q: "Which Linux command does the chapter suggest for checking wireless interface details?",
-options: ["iwlist scan", "iw dev", "iwconfig", "nmcli device wifi list", "ip addr show wlan0"],
-answer: 1,
-explain: "The chapter points to iw dev as the quick way to inspect wireless interfaces on Linux; a Wi-Fi analyzer is still needed for a full site picture.",
-tags: ["linux", "rssi", "tools"]
-},
-{
-type: "mcq",
 q: "A signal splits into secondary waves that bend around the corner of a wall. Which phenomenon is this?",
 options: ["Reflection", "Refraction", "Scattering", "Diffraction", "Fading"],
 answer: 3,
@@ -253,9 +205,9 @@ tags: ["attenuation"]
 {
 type: "mcq",
 q: "What does SNR compare?",
-options: ["Noise to signal strength, where higher is better", "Signal to noise, where lower is better", "Two adjacent channel widths", "Received power to transmit power", "Clients to available channels"],
+options: ["Signal to noise, where higher is better", "Noise to signal, where lower is better", "Two adjacent channel widths", "Received power to transmit power", "Clients to available channels"],
 answer: 0,
-explain: "SNR is the ratio of noise to signal strength. A high SNR is good, and noisy environments such as dense metropolitan areas produce a lower SNR.",
+explain: "SNR is the ratio of signal strength to background noise. A high SNR is good, and noisy environments such as dense metropolitan areas produce a lower SNR.",
 tags: ["snr", "interference"]
 },
 {
@@ -265,33 +217,6 @@ options: ["They cannot pass through walls", "Only one copy ever reaches the rece
 answer: 2,
 explain: "Bounced copies travel different distances, so they arrive at different times. The receiver can misinterpret the overlapping instances, producing data errors and retransmissions.",
 tags: ["multipath"]
-},
-{
-type: "match",
-q: "Match each propagation phenomenon to its cause.",
-pairs: [
-{ item: "Attenuation", match: "Distance from the transmission source" },
-{ item: "Reflection", match: "Large flat surfaces compared with the wavelength" },
-{ item: "Scattering", match: "Rough or small objects compared with the wavelength" },
-{ item: "Diffraction", match: "Obstructions with sharp edges" }
-],
-explain: "Weakening with distance is attenuation, bouncing off large flat surfaces is reflection, diffusion off small or rough objects is scattering, and splitting around sharp edges is diffraction.",
-tags: ["propagation"]
-},
-{
-type: "multi",
-q: "Which statements about the 2.4 GHz Wi-Fi band are accurate?",
-options: ["The FCC defines 11 channels in the United States", "Each channel is 20 MHz wide", "Each channel is 40 MHz wide by default", "Bluetooth and RFID share this band", "The band spans 5.925 to 7.125 GHz"],
-answer: [0, 1, 3],
-explain: "In the United States 2.4 GHz offers 11 channels, each 20 MHz wide, shared with Bluetooth and RFID. The 5.925 to 7.125 GHz range is the 6 GHz band.",
-tags: ["2-4-ghz", "channels"]
-},
-{
-type: "tf",
-q: "Line-of-sight propagation maximizes distance for the energy used and gives the clearest signal.",
-answer: true,
-explain: "LOS is ideal because nothing blocks the path, but the atmosphere is unguided and obstacles usually prevent it, which is why multipath is common.",
-tags: ["propagation", "los"]
 },
 {
 type: "mcq",
@@ -322,22 +247,6 @@ pairs: [
 ],
 explain: "Each generation raises the ceiling: 11 Mbps, then 54 Mbps, then 600 Mbps, then multi-gigabit rates from 802.11ac onward.",
 tags: ["standards", "throughput"]
-},
-{
-type: "mcq",
-q: "What geographic range is rated for 802.11a?",
-options: ["50 m", "70 m", "100 m", "250 m", "120 m"],
-answer: 0,
-explain: "802.11a is rated at 50 m, half the 100 m of 802.11b and 802.11g, because its higher frequency travels a shorter distance.",
-tags: ["802-11a", "range"]
-},
-{
-type: "mcq",
-q: "How wide are 802.11b channels?",
-options: ["20 MHz", "22 MHz", "40 MHz", "80 MHz", "160 MHz"],
-answer: 1,
-explain: "802.11b separates the 2.4 GHz band into 22 MHz channels, slightly wider than the 20 MHz channels used by later standards.",
-tags: ["802-11b", "channels"]
 },
 {
 type: "mcq",
@@ -381,14 +290,6 @@ tags: ["wifi-6e", "6-ghz"]
 },
 {
 type: "mcq",
-q: "What does an AP's ability to saturate its range describe?",
-options: ["How many antennas it can drive at once", "How well it fills its coverage area with a strong, fast signal", "How many channels it can bond together", "How quickly it reassociates roaming clients", "How much power it draws at peak load"],
-answer: 1,
-explain: "Rated range is less useful than saturation: newer standards keep a fast signal across their whole coverage area, so at 75 m an 802.11ac AP outperforms an 802.11n AP.",
-tags: ["saturation", "range"]
-},
-{
-type: "mcq",
 q: "Which frames handle association and reassociation?",
 options: ["Management frames", "Control frames", "Data frames", "Beacon-only frames", "Encrypted frames"],
 answer: 0,
@@ -402,22 +303,6 @@ options: ["Probe and beacon", "Data and payload", "Association and reassociation
 answer: 3,
 explain: "ACK and RTS/CTS are control frames, used for medium access and data delivery. Probe and beacon are management frames.",
 tags: ["frames", "control"]
-},
-{
-type: "mcq",
-q: "What is the Sequence Control field used for?",
-options: ["It records the frame's encryption type", "It shows how a large packet was fragmented", "It lists the transmitting antenna", "It reports received signal strength", "It identifies the channel in use"],
-answer: 1,
-explain: "Sequence Control indicates how a large packet is subdivided into smaller frames for more reliable delivery, a field unique to the 802.11 frame.",
-tags: ["frames", "fragmentation"]
-},
-{
-type: "mcq",
-q: "What does the Duration field tell other nodes?",
-options: ["How long the network SSID is allowed to be", "How long the client has been associated with the AP", "How long the current encryption key remains valid", "How long the frame may be retried after an error", "How long the transmission will take, so the channel frees up"],
-answer: 4,
-explain: "Duration announces the length of the current transmission so other nodes know when the medium becomes available again.",
-tags: ["frames", "duration"]
 },
 {
 type: "mcq",
@@ -517,14 +402,6 @@ tags: ["band-steering"]
 },
 {
 type: "mcq",
-q: "How does active band steering differ from passive band steering?",
-options: ["It works only during initial association", "It applies only to 6 GHz clients", "It requires WPA3-Enterprise", "It moves already-associated clients from 2.4 GHz to 5 GHz", "It disables 2.4 GHz entirely"],
-answer: 3,
-explain: "Passive band steering acts during association by answering probes only on 5 GHz. Active band steering keeps working afterward, moving clients that already joined on 2.4 GHz.",
-tags: ["band-steering"]
-},
-{
-type: "mcq",
 q: "Why keep 2.4 GHz available when 5 GHz is faster?",
 options: ["2.4 GHz supports more bonded channels", "2.4 GHz has longer wavelengths that extend range", "2.4 GHz is reserved for enterprise clients", "2.4 GHz avoids all interference", "2.4 GHz requires no antenna"],
 answer: 1,
@@ -564,22 +441,6 @@ explain: "The SOHO wireless router contains switch hardware plus routing and AP 
 tags: ["soho"]
 },
 {
-type: "mcq",
-q: "Which port on a SOHO router connects to the modem?",
-options: ["A LAN port", "The WAN port", "The console port", "The USB service port", "The reset pinhole"],
-answer: 1,
-explain: "The ISP signal enters through the modem and reaches the router on its WAN port, which is often labeled Internet and is set apart from the LAN ports.",
-tags: ["soho", "wan"]
-},
-{
-type: "mcq",
-q: "A three-floor home has clients spread evenly on every floor. Where should the single AP go?",
-options: ["The basement", "The top floor", "Beside the modem", "The middle floor", "The garage"],
-answer: 3,
-explain: "Placing the AP on the middle floor puts it closest to clients above and below, which matches the chapter's guidance on distance.",
-tags: ["soho", "placement"]
-},
-{
 type: "multi",
 q: "Which items are listed as potential sources of Wi-Fi interference?",
 options: ["Cordless phones", "Ethernet patch cables", "Fluorescent lights", "Fiber optic strands", "Microwave ovens"],
@@ -596,43 +457,12 @@ explain: "A site survey combines those three inputs into a report that determine
 tags: ["site-survey"]
 },
 {
-type: "mcq",
-q: "Which device usually needs the greatest throughput capacity on a WLAN?",
-options: ["A smart doorbell", "A security camera", "A wireless LAN controller", "A smart lock", "A wireless bridge"],
-answer: 4,
-explain: "A wireless bridge carries traffic for whole network segments, so its throughput demand can far exceed that of individual clients or IoT devices.",
-tags: ["wireless-bridge"]
-},
-{
-type: "mcq",
-q: "What is the purpose of carrying a dummy AP between proposed locations?",
-options: ["To test the building's electrical load", "To measure range and throughput before permanent installation", "To register the AP with the wireless LAN controller", "To capture traffic from rogue access points", "To calibrate antenna polarization for coverage"],
-answer: 1,
-explain: "A dummy AP plus a wireless client lets you test each candidate location's real range and throughput before committing to an installation.",
-tags: ["site-survey"]
-},
-{
 type: "fill",
 q: "What are gaps in Wi-Fi coverage called?",
 answer: "dead zones",
 accepts: ["dead spots"],
 explain: "A heat map from survey software exposes dead zones, so APs or range extenders can be added where users would otherwise drop connections.",
 tags: ["site-survey", "dead-zones"]
-},
-{
-type: "tf",
-q: "APs in the same ESS must share an ESSID for clients to move between coverage areas seamlessly.",
-answer: true,
-explain: "Roaming depends on every AP in the ESS advertising the same ESSID and security credentials, otherwise clients treat each AP as a separate network.",
-tags: ["ess", "roaming"]
-},
-{
-type: "mcq",
-q: "How long should the reset button be held while powering on a SOHO router?",
-options: ["5 seconds", "10 seconds", "15 seconds", "At least 30 seconds", "At least 5 minutes"],
-answer: 3,
-explain: "Hold the pinhole reset while restoring power for at least 30 seconds, then release; the exact duration varies by manufacturer, so check the documentation.",
-tags: ["soho", "reset"]
 },
 {
 type: "tf",
@@ -694,16 +524,8 @@ type: "mcq",
 q: "What is the core weakness of Shared Key Authentication?",
 options: ["Every client uses the same easily discovered key", "It requires a dedicated RADIUS server", "It cannot encrypt any transmitted data", "It supports only the 802.11ax standard", "It rejects any SSID that is not broadcast"],
 answer: 0,
-explain: "WEP's SKA relies on one or a few static keys shared by all clients, so discovering the key compromises every client on the network.",
+explain: "WEP's SKA relies on one or a few static keys shared by all clients, so discovering the key compromises every client on the network. Because the key is reused rather than dynamically generated, even 128-bit WEP keys fall in a matter of minutes.",
 tags: ["wep", "ska"]
-},
-{
-type: "mcq",
-q: "How quickly can a 128-bit WEP key be cracked?",
-options: ["Several weeks", "Several days", "A matter of minutes", "Several months", "It cannot be cracked"],
-answer: 2,
-explain: "Even 128-bit WEP keys fall in minutes because the shared key is reused and is not dynamically generated.",
-tags: ["wep", "security"]
 },
 {
 type: "mcq",
@@ -712,22 +534,6 @@ options: ["Bonding, beamforming, and roaming", "Key distribution, encryption, an
 answer: 1,
 explain: "TKIP assigns every transmission its own key, provides encryption with RC4, and adds a message integrity code called Michael.",
 tags: ["wpa", "tkip"]
-},
-{
-type: "mcq",
-q: "Which cipher does TKIP use for encryption?",
-options: ["AES", "CCMP", "CBC-MAC", "SAE", "RC4"],
-answer: 4,
-explain: "TKIP wraps WEP's RC4 encryption in stronger key management and integrity checks. RC4 is now considered insecure.",
-tags: ["wpa", "rc4"]
-},
-{
-type: "mcq",
-q: "What role does Michael play in WPA?",
-options: ["It is the message integrity code that authenticates packet sources", "It is the key exchange handshake that assigns session keys", "It is the channel-hopping schedule shared by all devices", "It is the RADIUS attribute that assigns clients to VLANs", "It is the WPA3 generator that creates stronger passwords"],
-answer: 0,
-explain: "Michael verifies that incoming packets really come from their declared source, which is why it is also described as packet authentication.",
-tags: ["wpa", "michael"]
 },
 {
 type: "mcq",
@@ -744,14 +550,6 @@ options: ["A stream cipher that encrypts one byte at a time", "A hashing algorit
 answer: 2,
 explain: "AES is a block cipher: it transforms larger blocks in each calculation, unlike a stream cipher such as RC4 that works a byte or bit at a time.",
 tags: ["aes", "ciphers"]
-},
-{
-type: "mcq",
-q: "What does CCMP's CBC-MAC provide?",
-options: ["Channel bonding between adjacent access points", "Packet authentication through a message integrity check", "Frequency hopping that avoids interference", "Client isolation from other local devices", "Dynamic channel selection near radar systems"],
-answer: 1,
-explain: "CBC-MAC verifies that incoming packets come from their declared source, and it does so with the AES block cipher.",
-tags: ["wpa2", "cbc-mac"]
 },
 {
 type: "mcq",
@@ -787,14 +585,6 @@ tags: ["enterprise", "radius"]
 },
 {
 type: "mcq",
-q: "What is RADIUS used for in a WLAN?",
-options: ["Central authentication and authorization of users", "Encrypting all management frames on the WLAN", "Assigning channel widths to access points", "Detecting radar signals in the 5 GHz band", "Bonding 20 MHz channels into wider ones"],
-answer: 0,
-explain: "RADIUS provides one central authentication and authorization point for wireless, mobile, and remote users, and it can also carry authorization data.",
-tags: ["radius", "enterprise"]
-},
-{
-type: "mcq",
 q: "Which statement separates authentication from authorization?",
 options: ["Authentication decides permissions; authorization verifies identity", "Authentication verifies identity; authorization decides what may be done", "Both describe encryption strength", "Authorization happens only on wireless networks", "Authentication requires RADIUS; authorization never does"],
 answer: 1,
@@ -816,14 +606,6 @@ options: ["EAP over a WAN leased line", "EAP operating without a server", "EAP e
 answer: 3,
 explain: "EAPoL is EAP over LAN. The 802.1X standard adapted EAP from point-to-point WAN links to wired and wireless LANs, where Ethernet frames carry it.",
 tags: ["eapol", "802-1x"]
-},
-{
-type: "mcq",
-q: "What does port-based network access control do?",
-options: ["Bonds ports into a single channel", "Assigns static IPs to guests", "Allows only EAPoL traffic until the client authenticates", "Blocks all multicast traffic on the port", "Encrypts traffic between switches"],
-answer: 2,
-explain: "PNAC, part of 802.1X, holds the port to EAPoL traffic until the client completes authentication with the authentication server.",
-tags: ["pnac", "802-1x"]
 },
 {
 type: "mcq",
@@ -943,14 +725,6 @@ tags: ["channels", "troubleshooting"]
 },
 {
 type: "mcq",
-q: "Where all 14 channels are available, which spread maximizes use of the band?",
-options: ["1, 6, and 11", "1, 5, 9, and 13", "2, 4, 6, and 8", "1, 7, and 14", "3, 6, 9, and 12"],
-answer: 1,
-explain: "With 14 channels available, administrators may keep 1-6-11 for worldwide compatibility or use 1-5-9-13 to make fuller use of the band.",
-tags: ["channels"]
-},
-{
-type: "mcq",
 q: "A client cannot join a network whose SSID is MyHouse, but it can see MYHOUSE. What is the problem?",
 options: ["The channel width is wrong", "SSIDs are case sensitive", "The AP is running WPA3", "The client has a static IP", "The antenna is horizontally polarized"],
 answer: 1,
@@ -1028,14 +802,6 @@ options: ["Client saturation from too many devices", "Mismatched antenna polariz
 answer: 1,
 explain: "Laptop antennas sit around the screen. Tilting the lid misaligns their polarization with the AP's antenna and degrades the connection.",
 tags: ["polarization", "troubleshooting"]
-},
-{
-type: "mcq",
-q: "A SOHO AP slows sharply once 16 devices connect. What is the cause?",
-options: ["Channel overlap", "Client saturation or overcapacity", "Mismatched standards", "Incorrect antenna type", "Static channel utilization"],
-answer: 1,
-explain: "Consumer APs may handle only about 10 to 15 clients before becoming overwhelmed, and real capacity is well below the advertised figure.",
-tags: ["capacity", "troubleshooting"]
 },
 {
 type: "mcq",
