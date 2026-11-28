@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.7.4 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.7.5 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -5240,43 +5240,6 @@
     });
     root.appendChild(contentPanel);
 
-    // ── Certification folder ──
-    // One button that copies the folder of the current certification from the
-    // top-bar picker. Browsers cannot launch File Explorer directly, so the
-    // user pastes the copied path into Explorer.
-    var folderCertId = App.core.getCurrentCertId();
-    if (!App.content.getCert(folderCertId)) {
-      var folderFirst = App.content.getCerts()[0];
-      folderCertId = folderFirst && folderFirst.id;
-    }
-    if (folderCertId) {
-      var folderCert = App.content.getCert(folderCertId);
-      var folderRelPath = 'certifications/' + folderCertId + '/';
-      var folderPanel = el('div', { className: 'panel settings-card mb-3' });
-      folderPanel.appendChild(settingRow('Certification folder', (folderCert ? folderCert.name : folderCertId) + ' source files — paste the path into File Explorer to open it.', el('button', {
-        className: 'btn btn-secondary btn-sm',
-        text: 'Copy path: ' + folderRelPath,
-        onClick: function () {
-          function done() { App.toast('Folder path copied — paste it into Explorer', 'success', 1800); }
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(folderRelPath).then(done, function () { fallbackCopy(); });
-          } else { fallbackCopy(); }
-          function fallbackCopy() {
-            var ta = document.createElement('textarea');
-            ta.value = folderRelPath;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); done(); }
-            catch (e) { App.toast('Copy failed — select the path manually', 'error'); }
-            document.body.removeChild(ta);
-          }
-        }
-      })));
-      root.appendChild(folderPanel);
-    }
-
     root.appendChild(buildBackupPanel());
 
     // ── About ──
@@ -5284,7 +5247,7 @@
     var about = el('div', { className: 'panel settings-card' });
     about.appendChild(el('div', { className: 'about-head' }, [
       el('div', { className: 'label-upper', text: 'About' }),
-      el('span', { className: 'chip chip-green mono', text: 'v1.7.4' })
+      el('span', { className: 'chip chip-green mono', text: 'v1.7.5' })
     ]));
     about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
