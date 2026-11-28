@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.7.2 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.7.3 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -5242,19 +5242,22 @@
 
     // ── Certification folder ──
     // Browsers cannot launch File Explorer directly, so this panel shows the
-    // folder for the selected certification (path, subfolders, files) with a
-    // copy-path button plus an on-disk verifier — the user opens the path in
-    // Explorer and finds notes/, questions/, flashcards/ inside.
+    // folder for the current certification from the top-bar picker (path,
+    // subfolders, files) with a copy-path button plus an on-disk verifier —
+    // the user opens the path in Explorer and finds notes/, questions/,
+    // flashcards/ inside.
     var certPanel = el('div', { className: 'panel settings-card mb-3' });
-    var availableCerts = App.content.getCerts();
-    var liveCert = App.core.getCurrentCertId();
-    var shownCert = App.content.getCert(liveCert) ? liveCert : (availableCerts[0] && availableCerts[0].id);
+    var certId = App.core.getCurrentCertId();
+    if (!App.content.getCert(certId)) {
+      var firstCert = App.content.getCerts()[0];
+      certId = firstCert && firstCert.id;
+    }
     var verifyInput = el('input', { type: 'file', webkitdirectory: 'true', multiple: 'true', style: { display: 'none' }, id: 'cert-folder-input' });
     certPanel.appendChild(verifyInput);
-    function certFileList(certId) {
+    function certFileList(id) {
       var m = App.content.getManifest ? App.content.getManifest() : null;
       var files = (m && m.files) || [];
-      return files.filter(function (f) { return f.indexOf(certId + '/') === 0; });
+      return files.filter(function (f) { return f.indexOf(id + '/') === 0; });
     }
     function copyText(text, okMsg) {
       function done() { App.toast(okMsg, 'success', 1800); }
@@ -5273,13 +5276,11 @@
         document.body.removeChild(ta);
       }
     }
-    function renderCertPanel(certId) {
-      shownCert = certId;
+    function renderCertPanel() {
       certPanel.innerHTML = '';
       certPanel.appendChild(verifyInput);
       var cert = App.content.getCert(certId);
-      var certOpts = availableCerts.map(function (c) { return { label: c.name.replace(/^CompTIA\s+/, ''), value: c.id }; });
-      certPanel.appendChild(settingRow('Certification folder', 'Source files for one certification. Pick a certification, copy its folder path into File Explorer, and you will find notes/, questions/ and flashcards/ inside.', segmentedControl(certOpts, certId, function (v) { renderCertPanel(v); }, 'Certification folder')));
+      certPanel.appendChild(settingRow('Certification folder', 'Source files for the current certification (' + (cert ? cert.name : certId) + '). Switch it with the Current certification picker in the top bar, copy its folder path into File Explorer, and you will find notes/, questions/ and flashcards/ inside.', el('span', { className: 'chip chip-green mono', text: cert ? cert.name : certId })));
       certPanel.appendChild(el('div', { className: 'setting-divider' }));
       var relPath = 'certifications/' + certId + '/';
       var pathControl = el('div', { className: 'cert-folder-actions' }, [
@@ -5357,9 +5358,9 @@
       var top = (names[0] || '').split('/')[0] || '(selected folder)';
       App.toast('On-disk check: ' + verifyInput.files.length + ' files (' + jsCount + ' .js) under ' + top + '/', 'success', 3500);
       verifyInput.value = '';
-      renderCertPanel(shownCert);
+      renderCertPanel();
     });
-    if (shownCert) renderCertPanel(shownCert);
+    if (certId) renderCertPanel();
     root.appendChild(certPanel);
 
     root.appendChild(buildBackupPanel());
@@ -5369,7 +5370,7 @@
     var about = el('div', { className: 'panel settings-card' });
     about.appendChild(el('div', { className: 'about-head' }, [
       el('div', { className: 'label-upper', text: 'About' }),
-      el('span', { className: 'chip chip-green mono', text: 'v1.7.2' })
+      el('span', { className: 'chip chip-green mono', text: 'v1.7.3' })
     ]));
     about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
