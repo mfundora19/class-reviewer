@@ -296,7 +296,7 @@ options: [
 "No header checksum field",
 "No Fragment offset field",
 "Payload length covers only the payload, not the whole packet",
-"Source and destination addresses are 32 bits each",
+"Source and destination addresses are 128 bits each",
 "Header length is fixed at 20 bytes"
 ],
 answer: [0, 1, 2, 3],
