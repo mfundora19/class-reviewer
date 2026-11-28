@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.7.1 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.7.2 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -5240,6 +5240,128 @@
     });
     root.appendChild(contentPanel);
 
+    // ── Certification folder ──
+    // Browsers cannot launch File Explorer directly, so this panel shows the
+    // folder for the selected certification (path, subfolders, files) with a
+    // copy-path button plus an on-disk verifier — the user opens the path in
+    // Explorer and finds notes/, questions/, flashcards/ inside.
+    var certPanel = el('div', { className: 'panel settings-card mb-3' });
+    var availableCerts = App.content.getCerts();
+    var liveCert = App.core.getCurrentCertId();
+    var shownCert = App.content.getCert(liveCert) ? liveCert : (availableCerts[0] && availableCerts[0].id);
+    var verifyInput = el('input', { type: 'file', webkitdirectory: 'true', multiple: 'true', style: { display: 'none' }, id: 'cert-folder-input' });
+    certPanel.appendChild(verifyInput);
+    function certFileList(certId) {
+      var m = App.content.getManifest ? App.content.getManifest() : null;
+      var files = (m && m.files) || [];
+      return files.filter(function (f) { return f.indexOf(certId + '/') === 0; });
+    }
+    function copyText(text, okMsg) {
+      function done() { App.toast(okMsg, 'success', 1800); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(); });
+      } else { fallbackCopy(); }
+      function fallbackCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); }
+        catch (e) { App.toast('Copy failed — select the path manually', 'error'); }
+        document.body.removeChild(ta);
+      }
+    }
+    function renderCertPanel(certId) {
+      shownCert = certId;
+      certPanel.innerHTML = '';
+      certPanel.appendChild(verifyInput);
+      var cert = App.content.getCert(certId);
+      var certOpts = availableCerts.map(function (c) { return { label: c.name.replace(/^CompTIA\s+/, ''), value: c.id }; });
+      certPanel.appendChild(settingRow('Certification folder', 'Source files for one certification. Pick a certification, copy its folder path into File Explorer, and you will find notes/, questions/ and flashcards/ inside.', segmentedControl(certOpts, certId, function (v) { renderCertPanel(v); }, 'Certification folder')));
+      certPanel.appendChild(el('div', { className: 'setting-divider' }));
+      var relPath = 'certifications/' + certId + '/';
+      var pathControl = el('div', { className: 'cert-folder-actions' }, [
+        el('code', { className: 'cert-folder-path mono', text: relPath }),
+        el('button', { className: 'btn btn-secondary btn-sm', text: 'Copy path', onClick: function () { copyText(relPath, 'Folder path copied — paste it into Explorer'); } })
+      ]);
+      certPanel.appendChild(settingRow(relPath, 'Relative to the project folder (where ReviewApp.html lives).', pathControl));
+      var files = certFileList(certId);
+      var groups = {};
+      files.forEach(function (f) {
+        var rest = f.slice(certId.length + 1);
+        var sub = rest.indexOf('/') >= 0 ? rest.slice(0, rest.indexOf('/')) : '(root)';
+        if (!groups[sub]) groups[sub] = [];
+        groups[sub].push(f);
+      });
+      var chips = el('div', { className: 'cert-folder-chips' });
+      var subNames = Object.keys(groups).sort();
+      if (!subNames.length) {
+        ['notes', 'questions', 'flashcards'].forEach(function (sub) {
+          var items = 0;
+          try { items = App.content.getByCert(sub === 'flashcards' ? 'flashcards' : sub, certId).length; } catch (e) { items = 0; }
+          chips.appendChild(el('span', { className: 'chip chip-muted mono', text: sub + '/ · ' + items + ' loaded' }));
+        });
+      } else {
+        var typeOf = { notes: 'notes', questions: 'questions', flashcards: 'flashcards' };
+        subNames.forEach(function (sub) {
+          var items = 0;
+          if (typeOf[sub]) { try { items = App.content.getByCert(typeOf[sub], certId).length; } catch (e) { items = 0; } }
+          chips.appendChild(el('span', {
+            className: 'chip chip-muted mono',
+            text: sub + '/ · ' + groups[sub].length + ' files' + (typeOf[sub] ? ' · ' + items + ' loaded' : '')
+          }));
+        });
+      }
+      var listWrap = el('div', { className: 'cert-file-list', hidden: true });
+      var listBody = el('div', { className: 'code-block cert-file-body' });
+      if (files.length) {
+        files.slice().sort().forEach(function (f) { listBody.appendChild(el('div', { text: f })); });
+      } else {
+        listBody.appendChild(el('div', { className: 'text-muted', text: 'No manifest file list — reload content, then the files appear here.' }));
+      }
+      listWrap.appendChild(listBody);
+      var listToggle = el('button', {
+        className: 'btn btn-ghost btn-sm', text: files.length ? 'Show files (' + files.length + ')' : 'Show files',
+        onClick: function () {
+          var hidden = listWrap.hasAttribute('hidden');
+          if (hidden) { listWrap.removeAttribute('hidden'); listToggle.textContent = 'Hide files'; }
+          else { listWrap.setAttribute('hidden', ''); listToggle.textContent = files.length ? 'Show files (' + files.length + ')' : 'Show files'; }
+        }
+      });
+      var verifyResult = el('div', { className: 'cert-verify-result text-muted', style: { fontSize: '0.82rem' } });
+      var verifyBtn = el('button', {
+        className: 'btn btn-secondary btn-sm', text: 'Verify on disk…',
+        onClick: function () { verifyInput.click(); }
+      });
+      var browseControl = el('div', { className: 'cert-folder-actions' }, [listToggle, verifyBtn]);
+      certPanel.appendChild(settingRow('Contents', 'What lives inside this certification folder.', browseControl));
+      var chipsRow = el('div', { className: 'cert-chips-row' });
+      chipsRow.appendChild(chips);
+      certPanel.appendChild(chipsRow);
+      certPanel.appendChild(listWrap);
+      certPanel.appendChild(verifyResult);
+      certPanel.appendChild(el('div', { className: 'setting-divider' }));
+      certPanel.appendChild(settingRow('Open in Explorer', 'Windows: open File Explorer, paste the project path + the folder above into the address bar. You will see ' + (cert ? cert.name : certId) + ' source files grouped by topic.', el('button', { className: 'btn btn-secondary btn-sm', text: 'Copy path', onClick: function () { copyText(relPath, 'Folder path copied — paste it into Explorer'); } })));
+    }
+    verifyInput.addEventListener('change', function () {
+      if (!verifyInput.files || !verifyInput.files.length) return;
+      var names = [];
+      var jsCount = 0;
+      Array.prototype.forEach.call(verifyInput.files, function (f) {
+        var rel = (f.webkitRelativePath || f.name).replace(/\\/g, '/');
+        names.push(rel);
+        if (/\.js$/i.test(f.name)) jsCount++;
+      });
+      var top = (names[0] || '').split('/')[0] || '(selected folder)';
+      App.toast('On-disk check: ' + verifyInput.files.length + ' files (' + jsCount + ' .js) under ' + top + '/', 'success', 3500);
+      verifyInput.value = '';
+      renderCertPanel(shownCert);
+    });
+    if (shownCert) renderCertPanel(shownCert);
+    root.appendChild(certPanel);
+
     root.appendChild(buildBackupPanel());
 
     // ── About ──
@@ -5247,7 +5369,7 @@
     var about = el('div', { className: 'panel settings-card' });
     about.appendChild(el('div', { className: 'about-head' }, [
       el('div', { className: 'label-upper', text: 'About' }),
-      el('span', { className: 'chip chip-green mono', text: 'v1.7.1' })
+      el('span', { className: 'chip chip-green mono', text: 'v1.7.2' })
     ]));
     about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
