@@ -1449,6 +1449,29 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 .option-btn:disabled { cursor: default; opacity: 0.65; }
 .option-btn:disabled.correct, .option-btn:disabled.wrong, .option-btn:disabled.missed { opacity: 1; }
+/* Locked single-choice after answering: stays clickable (correct advances)
+   but keeps the answered look — no hover lift, others dimmed. */
+.option-btn.locked { cursor: default; }
+.option-btn.locked:not(.correct):not(.wrong) { opacity: 0.65; }
+.option-btn.locked.correct { cursor: pointer; opacity: 1; }
+.option-btn.locked:hover {
+  border-color: var(--border);
+  background: var(--bg-raised);
+  transform: none;
+  box-shadow: none;
+}
+.option-btn.locked.correct, .option-btn.locked.correct:hover {
+  border-color: var(--accent-green);
+  background: var(--accent-green-dim);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent-green) 22%, transparent);
+  transform: none;
+}
+.option-btn.locked.wrong, .option-btn.locked.wrong:hover {
+  border-color: var(--accent-red);
+  background: var(--accent-red-dim);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent-red) 18%, transparent);
+  transform: none;
+}
 .option-btn.selected,
 .option-btn.selected:hover {
   border-color: var(--accent-cyan);
