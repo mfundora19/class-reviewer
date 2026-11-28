@@ -867,6 +867,79 @@ q: "A basic continuity tester certifies cabling against IEEE length and performa
 answer: false,
 explain: "Continuity only verifies signal arrival and pairing, while performance testers issue standards ratings.",
 tags: ["continuity-tester", "performance-tester"]
+},
+{
+type: "match",
+q: "Match each IEEE 802.3 amendment to the twisted-pair standard it defines.",
+pairs: [
+{ item: "IEEE 802.3u", match: "100BASE-TX (Fast Ethernet)" },
+{ item: "IEEE 802.3ab", match: "1000BASE-T (Gigabit Ethernet)" },
+{ item: "IEEE 802.3an", match: "10GBASE-T (10-Gigabit Ethernet)" },
+{ item: "IEEE 802.3bq", match: "40GBASE-T (40-Gigabit Ethernet)" }
+],
+explain: "The suffix letter marks the speed generation: u for Fast, ab for Gigabit, an for 10-Gigabit, and bq for 40-Gigabit Ethernet; the base 802.3 standard covers 10BASE-T.",
+tags: ["ieee-802.3", "ethernet-standards"]
+},
+{
+type: "mcq",
+q: "A switch port is labeled 100BASE-TX. What is the minimum cable category for its segment?",
+options: ["Cat 5 or better", "Cat 6 or better", "Cat 5e or better", "Cat 3 or better", "Cat 6a or better"],
+answer: 1,
+explain: "Plain 100BASE-T runs on Cat 5 or better, but the TX variant in the table calls for Cat 6 or better at 100 m.",
+tags: ["100base-tx", "cable-category"]
+},
+{
+type: "mcq",
+q: "A 45 m data-center row must carry 40 Gbps over copper. Why does the tabled standard for that speed fail here?",
+options: ["Cat 8 cannot carry 40 Gbps at any distance", "40GBASE-T needs single-mode fiber past 10 m", "40GBASE-T segments are limited to 30 m", "Copper cannot exceed 10 Gbps beyond 30 m", "40GBASE-T requires Cat 6a instead of Cat 8"],
+answer: 2,
+explain: "40GBASE-T delivers 40 Gbps over Cat 8 but only to 30 m per segment, while every slower tabled copper standard reaches 100 m.",
+tags: ["40gbase-t", "distance"]
+},
+{
+type: "mcq",
+q: "A cabling specification cites IEEE 802.3ab. Which twisted-pair standard and media does it call for?",
+options: ["10GBASE-T over Cat 6a", "100BASE-TX over Cat 6", "40GBASE-T over Cat 8", "1000BASE-T over Cat 5e", "10BASE-T over Cat 3"],
+answer: 3,
+explain: "IEEE 802.3ab defines Gigabit Ethernet (1000BASE-T), with Cat 5e preferred at 100 m per segment.",
+tags: ["ieee-802.3ab", "1000base-t"]
+},
+{
+type: "mcq",
+q: "An older building is wired with Cat 3 throughout. Which tabled standard can still run full 100 m segments on it?",
+options: ["100BASE-T", "100BASE-TX", "1000BASE-T", "10GBASE-T", "10BASE-T"],
+answer: 4,
+explain: "10BASE-T under IEEE 802.3 needs only Cat 3 or better at 10 Mbps and 100 m; every faster tabled standard needs Cat 5 or better.",
+tags: ["10base-t", "cat3"]
+},
+{
+type: "mcq",
+q: "A customer wants 10 Gbps over a 90 m twisted-pair run using the preferred media from the table. Which cable goes on the order?",
+options: ["Cat 6", "Cat 7", "Cat 5e", "Cat 8", "Cat 3"],
+answer: 1,
+explain: "The table lists Cat 6a or Cat 7 for 10GBASE-T at 100 m with Cat 7 preferred; Cat 6 holds 10 Gbps only to about 55 m.",
+tags: ["10gbase-t", "cat7"]
+},
+{
+type: "multi",
+q: "Which statements about the tabled copper Ethernet standards are true?",
+options: [
+"10BASE-T, 100BASE-T, 1000BASE-T, and 10GBASE-T all allow 100 m segments",
+"40GBASE-T trades segment length for speed, dropping to 30 m",
+"100BASE-TX demands a higher minimum category than 100BASE-T",
+"10GBASE-T reaches 100 m over Cat 5e",
+"10BASE-T requires Cat 5 or better"
+],
+answer: [0, 1, 2],
+explain: "The first four tabled standards share the 100 m ceiling while 40GBASE-T manages only 30 m; 100BASE-TX needs Cat 6 against Cat 5 for plain 100BASE-T; 10GBASE-T needs Cat 6a or Cat 7, and 10BASE-T runs on Cat 3.",
+tags: ["ethernet-standards", "distance"]
+},
+{
+type: "tf",
+q: "40GBASE-T spans the same 100 m segment length as 10GBASE-T when both run over Cat 8.",
+answer: false,
+explain: "40GBASE-T tops out at 30 m per segment over Cat 8; the 100 m reach belongs to the slower copper standards.",
+tags: ["40gbase-t", "distance"]
 }
 ]
 });
