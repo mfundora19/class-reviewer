@@ -79,20 +79,6 @@ explain: "Modulation sends data over analog signals and encoding converts data t
 tags: ["modulation", "encoding"]
 },
 {
-type: "multi",
-q: "Which traffic types require significant throughput?",
-options: [
-"Videoconferencing",
-"Telephone signaling",
-"Multimedia streaming",
-"Instant messaging",
-"Email"
-],
-answer: [0, 1, 2],
-explain: "Videoconferencing, telephone signaling, and multimedia streaming demand significant throughput, while messaging and email need much less.",
-tags: ["throughput", "applications"]
-},
-{
 type: "mcq",
 q: "Which three factors cause signal degradation?",
 options: ["Modulation, encoding, and multiplexing", "Resistance, voltage, and impedance", "Crosstalk, jitter, and reflection", "Noise, attenuation, and latency", "Frequency, bandwidth, and throughput"],
@@ -203,28 +189,6 @@ explain: "Multiplexing carries multiple simultaneous signals one way over subcha
 tags: ["multiplexing", "duplex"]
 },
 {
-type: "tf",
-q: "Bandwidth and throughput are identical measurements.",
-answer: false,
-explain: "Bandwidth is the theoretical maximum while throughput is the data actually received, always shaped by real-world conditions.",
-tags: ["bandwidth", "throughput"]
-},
-{
-type: "tf",
-q: "A loss of 3 dB means a signal has lost half its power.",
-answer: true,
-explain: "The 3 dB rule holds at any power level, such as 10 watts arriving at 5 watts.",
-tags: ["decibel", "attenuation"]
-},
-{
-type: "fill",
-q: "What unit is round trip time usually measured in?",
-answer: "Milliseconds",
-accepts: ["ms", "millisecond"],
-explain: "RTT, the time for a packet to go from sender to receiver and back, is usually measured in milliseconds.",
-tags: ["latency", "rtt"]
-},
-{
 type: "mcq",
 q: "What was coaxial cable originally, and where is it still used?",
 options: ["Power grid wiring, now building riser spaces", "1980s Ethernet foundation, now cable Internet and TV", "Telephone backbone, now fiber distribution panels", "Data center fabric, now desktop workstation links", "Radio tower feedline, now satellite uplink dishes"],
@@ -270,18 +234,10 @@ tags: ["rg-59", "rg-6"]
 },
 {
 type: "mcq",
-q: "How can you visually distinguish a BNC connector from an F-type connector?",
-options: ["BNC uses eight pins, F-type uses two pins", "BNC is threaded brass, F-type is smooth plastic", "BNC is rectangular, F-type is square", "BNC has locking tabs for twist-on, F-type has visible threads", "BNC has visible threads, F-type has locking tabs"],
-answer: 3,
-explain: "BNC pushes in and twists with a bayonet lock, while F-type screws on with obvious threads.",
-tags: ["bnc", "f-type"]
-},
-{
-type: "mcq",
-q: "Which connector pairing fits CCTV cameras versus cable TV boxes?",
-options: ["LC for CCTV, MPO for cable TV", "BNC for CCTV, F-type for cable TV", "F-type for CCTV, BNC for cable TV", "BNC for both CCTV and cable TV", "F-type for both CCTV and cable TV"],
-answer: 1,
-explain: "BNC serves CCTV, video, test, and RF equipment with fast connect and disconnect, while F-type serves cable and satellite TV plus cable Internet.",
+q: "A technician finds two coaxial connectors: one with locking tabs that twists on, and one with visible threads that screws on. Which is which, and where is each typically used?",
+options: ["Tabs are BNC for CCTV gear; threads are F-type for cable TV", "Tabs are F-type for CCTV gear; threads are BNC for cable TV", "Tabs are BNC for cable Internet; threads are F-type for CCTV", "Both are BNC: tabbed for video feeds, threaded for broadband", "Both are F-type: tabbed for CCTV runs, threaded for TV drops"],
+answer: 0,
+explain: "BNC pushes in and twists with a bayonet lock for CCTV, video, test, and RF gear with fast connect and disconnect, while F-type screws on with visible threads for cable and satellite TV plus cable Internet.",
 tags: ["bnc", "f-type"]
 },
 {
@@ -317,28 +273,6 @@ explain: "Passive twinax lacks internal electronics for the shortest runs, while
 tags: ["twinax", "distance"]
 },
 {
-type: "multi",
-q: "Which statement about twinax installation is true?",
-options: [
-"Twinax spans 100 m at 10 Gbps like Cat 6a",
-"Twinax uses glass cores carrying laser light",
-"Twinax arrives factory terminated with fixed lengths",
-"Passive twinax contains signal-boosting electronics",
-"Twinax field joints require a fusion splicer"
-],
-answer: [2],
-explain: "Twinax ships with preinstalled transceivers, so lengths are fixed. It is copper DAC for very short runs, not 100 m links, and passive cable has no internal electronics.",
-tags: ["twinax", "dac"]
-},
-{
-type: "mcq",
-q: "How do Fast Ethernet and Gigabit Ethernet differ in pair usage?",
-options: ["Both use all four pairs but at different voltages", "Fast Ethernet uses two pairs, Gigabit uses all four pairs", "Fast Ethernet uses all four pairs, Gigabit uses two pairs", "Both use a single pair with different modulation", "Fast Ethernet uses fiber strands, Gigabit uses copper"],
-answer: 1,
-explain: "Fast Ethernet sends on one pair, receives on another, and idles two pairs, while Gigabit and above use all four pairs bidirectionally.",
-tags: ["twisted-pair", "ethernet"]
-},
-{
 type: "mcq",
 q: "Why are twisted pairs twisted, and what limits the twisting?",
 options: ["Twists raise frequency, but tighter twists lower bandwidth", "Twists add conductors, but tighter twists need thicker jackets", "Twists block attenuation, but tighter twists raise crosstalk", "Twists shorten cable runs, but tighter twists raise impedance", "Twists resist crosstalk, but tighter twists raise attenuation"],
@@ -365,14 +299,6 @@ pairs: [
 ],
 explain: "Cat 5e is the Gigabit minimum, Cat 6 reaches 10 Gbps only short, Cat 6a holds 10 Gbps to 100 m, and Cat 8 serves short data center runs.",
 tags: ["cat5e", "cat6", "cat6a", "cat8"]
-},
-{
-type: "mcq",
-q: "Which categories can support Gigabit Ethernet?",
-options: ["Cat 5e, Cat 6a, and Cat 7", "Cat 3, Cat 5, and Cat 5e", "Cat 3, Cat 4, and Cat 5", "Cat 5, Cat 6, and Cat 3", "Cat 6, Cat 7a, and Cat 5"],
-answer: 0,
-explain: "Cat 5e is the preferred Gigabit minimum and higher categories build on it, while Cat 3 handles 10 Mbps and Cat 5 handles 100 Mbps only.",
-tags: ["cat5e", "gigabit"]
 },
 {
 type: "mcq",
@@ -453,14 +379,6 @@ options: ["T568A with white/green on pin 1", "T568B with white/orange on pin 1",
 answer: 0,
 explain: "Federal contracts require T568A for backward compatibility, placing white/green on pin 1.",
 tags: ["t568a", "pinout"]
-},
-{
-type: "mcq",
-q: "In T568B, which colors land on pins 3 and 6?",
-options: ["Solid blue on 3 and white/blue on 6", "White/brown on 3 and solid brown on 6", "Solid orange on 3 and white/green on 6", "White/green on 3 and solid green on 6", "White/orange on 3 and solid orange on 6"],
-answer: 3,
-explain: "T568B puts white/orange on pin 1, orange on 2, white/green on 3, and green on 6.",
-tags: ["t568b", "pinout"]
 },
 {
 type: "mcq",
@@ -602,36 +520,6 @@ options: ["The injector tests continuity, the splitter certifies performance", "
 answer: 2,
 explain: "With a non-PoE switch, the injector combines power and data onto one cable and the splitter divides them at a non-PoE device.",
 tags: ["poe", "injector", "splitter"]
-},
-{
-type: "tf",
-q: "T568A and T568B are functionally very different wiring schemes that cannot be mixed within one cable run.",
-answer: false,
-explain: "They differ little except the swapped orange and green pairs, and mixing them deliberately on opposite ends is exactly how a crossover cable is made.",
-tags: ["t568a", "t568b"]
-},
-{
-type: "tf",
-q: "Modern LANs should use Cat 5e or higher wiring.",
-answer: true,
-explain: "Cat 5e is the minimum required to support Gigabit Ethernet.",
-tags: ["cat5e", "categories"]
-},
-{
-type: "fill",
-q: "What is the maximum segment length in meters for twisted-pair Ethernet at common speeds?",
-answer: "100",
-accepts: ["100 m", "100 meters", "328 feet"],
-explain: "STP and UTP reach 100 m, or 328 feet, for Ethernet from 1 Mbps to 10 Gbps.",
-tags: ["distance", "twisted-pair"]
-},
-{
-type: "fill",
-q: "A crossover cable has T568A on one end and what standard on the other end?",
-answer: "T568B",
-accepts: ["T568-B", "568B", "B"],
-explain: "A-to-B ends cross the transmit and receive pairs, while same-standard ends make straight-through cable.",
-tags: ["crossover", "t568b"]
 },
 {
 type: "mcq",
@@ -781,14 +669,6 @@ tags: ["sfp", "qsfp", "cfp"]
 },
 {
 type: "mcq",
-q: "Which transceiver first squeezed four channels into a single module?",
-options: ["GBIC", "QSFP", "SFP", "SFP+", "XFP"],
-answer: 1,
-explain: "QSFP per 802.3ba reaches 40 Gbps as 4 by 10 Gbps, while later QSFP+ exceeds 40 Gbps toward 400 Gbps.",
-tags: ["qsfp", "transceiver"]
-},
-{
-type: "mcq",
 q: "A router SFP+ has its own IP address configurable over Telnet. What does that show?",
 options: ["All transceivers share the switch MAC table", "SFP+ ports cannot route without a media converter", "Telnet replaces the router operating system", "Management interfaces require MMF cabling", "Some transceivers expose a separate management interface"],
 answer: 4,
@@ -846,36 +726,6 @@ options: ["The purchase price of fiber versus copper cable", "The count of stran
 answer: 4,
 explain: "Distance, multiplexing, patches, splices, and connections all consume power budget, and a shortfall causes link loss with poor efficiency and downtime.",
 tags: ["fiber", "link-budget"]
-},
-{
-type: "tf",
-q: "SMF has a thicker core than MMF.",
-answer: false,
-explain: "SMF is narrower at 8 to 10 microns against MMF at 50 or 62.5 microns, which is why SMF disperses less.",
-tags: ["smf", "mmf"]
-},
-{
-type: "tf",
-q: "MMF signals experience more reflection within the core than SMF signals.",
-answer: true,
-explain: "Many angled MMF pulses reflect more, while SMF single-path light reflects very little.",
-tags: ["mmf", "smf"]
-},
-{
-type: "fill",
-q: "What is the narrow core diameter range, in microns, of single mode fiber?",
-answer: "8 to 10",
-accepts: ["8-10", "8 to 10 microns", "8-10 microns"],
-explain: "SMF cores measure 8 to 10 microns against 50 or 62.5 microns for MMF.",
-tags: ["smf", "fiber"]
-},
-{
-type: "fill",
-q: "Which connector packs typically 8, 12, or 24 fibers into high-density data center links?",
-answer: "MPO",
-accepts: ["MTP", "MPO connector"],
-explain: "MPO or MTP multi-fiber push-on connectors serve 10, 40, and 100 Gb backbone connections on MMF or SMF.",
-tags: ["mpo", "fiber"]
 },
 {
 type: "mcq",
@@ -1017,22 +867,6 @@ q: "A basic continuity tester certifies cabling against IEEE length and performa
 answer: false,
 explain: "Continuity only verifies signal arrival and pairing, while performance testers issue standards ratings.",
 tags: ["continuity-tester", "performance-tester"]
-},
-{
-type: "fill",
-q: "What reflectometer, abbreviated TDR, locates copper cable faults from signal reflections?",
-answer: "Time domain reflectometer",
-accepts: ["time-domain reflectometer"],
-explain: "A TDR sends a signal and measures its reflection, while fiber testers use the optical version, OTDR.",
-tags: ["tdr", "tools"]
-},
-{
-type: "fill",
-q: "What meter, abbreviated OPM, measures light power transmitted on a fiber line?",
-answer: "Optical power meter",
-accepts: ["fiber light meter", "optical power metre"],
-explain: "The OPM or fiber light meter must be calibrated to NIST optical power standards.",
-tags: ["opm", "fiber"]
 }
 ]
 });
