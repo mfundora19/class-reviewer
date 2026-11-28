@@ -2909,14 +2909,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .deep-control { display: flex; flex-direction: column; gap: 0.55rem; align-items: flex-end; }
 .deep-scan-check { display: flex; gap: 0.45rem; align-items: center; font-size: 0.8rem; color: var(--text-secondary); cursor: pointer; }
 .deep-scan-check input { accent-color: var(--accent-primary); }
-.cert-folder-actions { display: flex; gap: 0.5rem; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
-.cert-folder-path { font-size: 0.82rem; background: var(--bg-base); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.4rem 0.6rem; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cert-chips-row { padding: 0 0 0.9rem; }
-.cert-folder-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.cert-file-list { padding: 0 0 0.9rem; }
-.cert-file-body { max-height: 220px; overflow: auto; font-size: 0.78rem; }
-.cert-file-body div { padding: 0.1rem 0; }
-.cert-verify-result { padding: 0 0 0.2rem; }
 .about-head { display: flex; align-items: center; justify-content: space-between; padding-top: 0.9rem; }
 .about-tagline { margin: 0.6rem 0 0.25rem; font-weight: 600; }
 .about-desc { font-size: 0.85rem; }
