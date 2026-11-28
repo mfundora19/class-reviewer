@@ -1351,7 +1351,17 @@
       answered = true;
       if (sess.speedTimer) { clearInterval(sess.speedTimer); sess.speedTimer = null; }
       var result = App.quiz.submitAnswer(ua);
-      optsWrap.querySelectorAll('.option-btn').forEach(function (b) { b.disabled = true; b.classList.remove('selected'); });
+      // Single-choice stays clickable after answering so a second click on
+      // the correct option advances (same as Space/Next). Other types lock.
+      optsWrap.querySelectorAll('.option-btn').forEach(function (b) {
+        b.classList.remove('selected');
+        if (q.type === 'mcq' || q.type === 'tf') {
+          b.classList.add('locked');
+          b.setAttribute('aria-disabled', 'true');
+        } else {
+          b.disabled = true;
+        }
+      });
       if (q.type === 'mcq') {
         optsWrap.querySelectorAll('.option-btn').forEach(function (b, i) {
           if (i === q._correctShuffled) b.classList.add('correct');
@@ -1437,7 +1447,11 @@
       // Click submits immediately (single-answer). The keyboard still
       // selects/toggles with 1-5 and submits with Enter/Space.
       q._shuffledOptions.forEach(function (opt, i) {
-        optsWrap.appendChild(el('button', { className: 'option-btn', onClick: function () { doSubmit(i); } }, [
+        optsWrap.appendChild(el('button', {
+          className: 'option-btn',
+          title: 'Click to answer; click the correct answer again to continue',
+          onClick: function () { if (answered) { if (i === q._correctShuffled) goNext(); return; } doSubmit(i); }
+        }, [
           el('span', { className: 'option-key', text: String(i + 1) }),
           el('span', { html: choiceHtml(opt.text) })
         ]));
@@ -1445,7 +1459,9 @@
     } else if (q.type === 'tf') {
       [true, false].forEach(function (v, i) {
         optsWrap.appendChild(el('button', {
-          className: 'option-btn', 'data-val': String(v), onClick: function () { doSubmit(v); }
+          className: 'option-btn', 'data-val': String(v),
+          title: 'Click to answer; click the correct answer again to continue',
+          onClick: function () { if (answered) { if (v === q.answer) goNext(); return; } doSubmit(v); }
         }, [
           el('span', { className: 'option-key', text: String(i + 1) }),
           el('span', { text: v ? 'True' : 'False' })
@@ -1533,6 +1549,16 @@
         return;
       }
       if (answered) {
+        // Same as clicking the correct single-choice option again.
+        var ansNum = parseInt(key, 10);
+        if (ansNum >= 1 && ansNum <= 5 && (q.type === 'mcq' || q.type === 'tf')) {
+          var ansIdx = ansNum - 1;
+          var isCorrectKey = q.type === 'mcq'
+            ? ansIdx === q._correctShuffled
+            : ansIdx < 2 && ((ansIdx === 0) === (q.answer === true));
+          if (isCorrectKey) { e.preventDefault(); goNext(); }
+          return;
+        }
         if (key === 'Enter' || key === ' ' || key === 'Spacebar') { e.preventDefault(); goNext(); }
         else if ((key === 'p' || key === 'P' || key === 'b' || key === 'B') && !isTypingTarget(e)) {
           // Step back to review the previous answered question; the recorded
