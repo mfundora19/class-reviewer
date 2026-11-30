@@ -71,7 +71,7 @@ All progress lives in the browser's local IndexedDB database. Existing ReviewApp
 - **Exam Simulation** — timed exam with question palette, flag-for-review, pass threshold, and keyboard answer selection.
 - **Flashcards** — flip cards with Again / Next, Shuffle, a retry queue, and saved-session resume or cancel.
 - **Notes** — one complete note per chapter with all source sections inside it. Notes render Markdown tables and fenced code blocks natively. A floating **Back to top** button appears as you scroll down for quick navigation.
-- **Stats** — accuracy, coverage, streaks, activity, weak areas, and exportable reports.
+- **Stats** — a study streak hero with sequential day illumination, accuracy / coverage / answered metrics, an accuracy-over-time trend, focus-next chapters with one-tap quiz launch, chapter progress, exam readiness, and exportable reports (CSV, JSON, Markdown).
 - **Tools** — subnet calculator, number converter, common ports, a Linux command reference, and a permissions calculator with a live symbolic/octal/chmod readout, common-mode presets, and special-bit toggles.
 - **Permissions Practice** — a procedurally generated exercise engine (no question bank) built into the Permissions tool: mode conversions, symbolic `chmod` deltas, permission-matrix configuration, special bits, and file/directory scenarios. Includes difficulty levels, configurable exercise types, session stats, structured per-class feedback, and keyboard shortcuts (`1-4` to pick options, Enter to submit).
 - **Search** — global search across notes, flashcards, questions, ports, and commands. Press **`/`** anywhere to focus the search bar. Choosing a note result scrolls directly to the first matching text occurrence inside the chapter.

@@ -76,6 +76,9 @@ sections in order, with stable links and search across the combined content.
 
 ## Stats
 
-Stats is the analytics view for the active certification: accuracy, question
-coverage, streak, activity, flashcard weak areas, and exam history — with CSV,
-JSON, and Markdown export options.
+Stats is the analytics view for the active certification: a study streak hero
+(current/longest consecutive study days, derived from completed quiz, exam,
+and flashcard activity), accuracy / coverage / answered metrics, an
+accuracy-over-time trend, focus-next chapters with one-tap quiz launch,
+chapter progress, and exam readiness — with CSV, JSON, and Markdown export
+options.
