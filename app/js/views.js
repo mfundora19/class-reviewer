@@ -3036,9 +3036,9 @@
       if (milestone && milestone > celebratedMilestone()) {
         recordMilestone(milestone);
         copy.appendChild(el('span', { className: 'streak-milestone' + (App.core.motionEnabled() ? ' is-new' : ''), text: milestone + '-day milestone!' }));
-      } else if (milestone) {
-        copy.appendChild(el('span', { className: 'streak-milestone', text: milestone + '-day milestone' }));
       }
+      // The badge is a one-time celebration: after this render the milestone
+      // is recorded, so later visits show the normal hero with Best intact.
       copy.appendChild(el('p', { className: 'streak-message', text: message }));
       var strip = el('div', { className: 'streak-days', role: 'img', 'aria-label': streakAriaLabel(s) });
       if (!s.activeDays) {
