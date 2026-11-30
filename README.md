@@ -18,6 +18,7 @@ data is kept privately in the browser's IndexedDB database.
 - [Screenshots](#screenshots)
 - [Quick start](#quick-start)
 - [Main features](#main-features)
+- [Multi-Chapter quiz mode](#multi-chapter-quiz-mode)
 - [Study content](#study-content)
 - [Content formatting](#content-formatting)
 - [How it works](#how-it-works)
@@ -66,7 +67,7 @@ All progress lives in the browser's local IndexedDB database. Existing ReviewApp
 ## Main features
 
 - **Dashboard** — certification-scoped stats, recommendations, 14-day activity, and an ordered **Next action** for each chapter: **Flashcards → Quiz**. It advances to the next chapter when the current chapter is complete and resumes active sessions when available.
-- **Quiz** — Chapter Focus, Random Mix, Theme Attack, Weak Spots, and Speed Run modes, with keyboard shortcuts (`1-5` to select options, Enter/Space to submit and advance). Each question shows its type (MCQ, multi-select, true/false, fill-in, matching) in a chip beside the prompt. In single-choice questions, clicking the selected correct answer again advances to the next question. Questions answered wrong are shown again at the end (practice-only, so they never double-count toward your score or stats), and feedback color-codes multi-select choices — green for correct picks, amber for missed answers, red for wrong ones.
+- **Quiz** — Chapter Focus, Multi-Chapter, Random Mix, Theme Attack, Weak Spots, and Speed Run modes, with keyboard shortcuts (`1-5` to select options, Enter/Space to submit and advance). Each question shows its type (MCQ, multi-select, true/false, fill-in, matching) in a chip beside the prompt. In single-choice questions, clicking the selected correct answer again advances to the next question. Questions answered wrong are shown again at the end (practice-only, so they never double-count toward your score or stats), and feedback color-codes multi-select choices — green for correct picks, amber for missed answers, red for wrong ones.
 - **Exam Simulation** — timed exam with question palette, flag-for-review, pass threshold, and keyboard answer selection.
 - **Flashcards** — flip cards with Again / Next, Shuffle, a retry queue, and saved-session resume or cancel.
 - **Notes** — one complete note per chapter with all source sections inside it. Notes render Markdown tables and fenced code blocks natively. A floating **Back to top** button appears as you scroll down for quick navigation.
@@ -75,6 +76,45 @@ All progress lives in the browser's local IndexedDB database. Existing ReviewApp
 - **Permissions Practice** — a procedurally generated exercise engine (no question bank) built into the Permissions tool: mode conversions, symbolic `chmod` deltas, permission-matrix configuration, special bits, and file/directory scenarios. Includes difficulty levels, configurable exercise types, session stats, structured per-class feedback, and keyboard shortcuts (`1-4` to pick options, Enter to submit).
 - **Search** — global search across notes, flashcards, questions, ports, and commands. Press **`/`** anywhere to focus the search bar. Choosing a note result scrolls directly to the first matching text occurrence inside the chapter.
 - **Settings** — themes, text size, animations, exam threshold, and Backup & Data.
+
+## Multi-Chapter quiz mode
+
+**Multi-Chapter** sits next to Chapter Focus in the Quiz setup and builds a
+custom quiz from any combination of chapters in the active certification:
+
+- **Chapter selection** — every chapter with questions is listed with its
+  available question count. One chapter is pre-selected so the interface is
+  visible immediately; **Select All** / **Deselect All** adjust the set.
+  At least **two** chapters are required — with fewer selected, the setup
+  explains why and offers a **Go to Chapter Focus** shortcut for
+  single-chapter practice.
+- **Total questions** — one budget split as evenly as possible across the
+  selected chapters, so any two chapters differ by at most one question
+  (e.g. 100 questions over 3 chapters → 34 + 33 + 33, with the extra
+  question landing on a random chapter). When the total is smaller than the
+  chapter count, a random subset of chapters contributes one question each.
+- **Per chapter** — a fixed number drawn from *each* selected chapter (e.g.
+  3 chapters × 10 per chapter = 30 questions). Generation is blocked with a
+  per-chapter message when a chapter holds fewer questions than requested —
+  questions are never duplicated or silently dropped.
+
+A live summary previews the exact split before you start. Selection is
+randomized with no duplicates, only selected chapters are used, and the final
+question order is shuffled. Scoring, retries, answer validation,
+progress tracking, stats, and results work exactly like every other quiz mode.
+
+Implementation notes (for developers): `App.quiz.planMultiChapter(counts,
+opts)` in `app/js/quiz.js` computes the per-chapter draw as a pure function
+(plus a fairness shuffle so remainder extras land randomly);
+`selectMultiChapterQuestions` performs the random draw; and
+`buildPool('multichapter', opts)` wires both into the existing pool pipeline,
+so `startQuiz`, scoring, retries, and stats are fully reused — there is no
+separate engine. The setup UI lives in `renderQuizSetup` in `app/js/views.js`
+and validates through the same planner before anything is generated, so the
+preview, the Start Quiz gate, and the engine can never disagree. Tests live in
+`app/tests/multi-chapter.test.js`.
+
+---
 
 ## Study content
 
