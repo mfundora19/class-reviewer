@@ -3035,7 +3035,7 @@
       var milestone = STREAK_MILESTONES.indexOf(s.current) >= 0 ? s.current : 0;
       if (milestone && milestone > celebratedMilestone()) {
         recordMilestone(milestone);
-        copy.appendChild(el('span', { className: 'streak-milestone is-new', text: milestone + '-day milestone!' }));
+        copy.appendChild(el('span', { className: 'streak-milestone' + (App.core.motionEnabled() ? ' is-new' : ''), text: milestone + '-day milestone!' }));
       } else if (milestone) {
         copy.appendChild(el('span', { className: 'streak-milestone', text: milestone + '-day milestone' }));
       }
@@ -3057,6 +3057,17 @@
           var dayTs = shiftDay(todayStart, -w);
           strip.appendChild(el('span', { className: 'streak-day' + (s.days[dayTs] ? ' is-lit is-past' : ''), 'aria-hidden': 'true' }));
         }
+      }
+      if (App.core.motionEnabled()) {
+        // Sequential illumination: each lit day pops in after the previous
+        // one. With motion off (Settings toggle or the OS reduced-motion
+        // preference) the strip renders directly in its final lit state.
+        var litCells = strip.querySelectorAll('.streak-day.is-lit');
+        for (var li = 0; li < litCells.length; li++) {
+          litCells[li].style.animationDelay = Math.min(li * 90, 1200) + 'ms';
+          litCells[li].classList.add('play');
+        }
+        if (studiedToday) flame.classList.add('play');
       }
       copy.appendChild(strip);
       var meta = el('div', { className: 'streak-meta' });
