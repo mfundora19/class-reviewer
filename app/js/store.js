@@ -23,7 +23,8 @@
     animations: true,
     passThreshold: 85,
     lastStudy: null,
-    sidebarCollapsed: false
+    sidebarCollapsed: false,
+    streakMilestones: {}
   };
 
   var memory = {
@@ -517,6 +518,57 @@
 
   function getStreak() { return memory.streak; }
 
+  /* ── Study streaks from activity ────────────────────────── */
+  // Derives current/longest study streaks from raw activity timestamps
+  // (quiz answers, exam answers, flashcard reviews — only genuinely
+  // completed study activity is ever logged, so opening the app or
+  // visiting a page can never start or extend a streak).
+  // Pure and DST-safe: days are compared as local calendar dates, never by
+  // fixed 86400000 ms steps, so 23/25-hour days around daylight-saving
+  // transitions still count as consecutive. A calendar day counts at most
+  // once no matter how many sessions it holds; future-dated records are
+  // ignored. `nowTs` defaults to Date.now().
+  // Returns { current, longest, activeDays, days, runStart } where `days`
+  // maps local-midnight timestamps to true and `runStart` is the first day
+  // of the ongoing run (null when no streak is active). Studying yesterday
+  // but not yet today keeps the streak alive (current counts yesterday as
+  // the latest day); only a full missed calendar day breaks it.
+  function dayStartLocal(ts) {
+    var d = new Date(ts);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  }
+  function addCalendarDays(dayStart, n) {
+    var d = new Date(dayStart);
+    d.setDate(d.getDate() + n);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  }
+  function studyStreaks(timestamps, nowTs) {
+    var now = dayStartLocal(nowTs == null ? Date.now() : nowTs);
+    var seen = {};
+    (Array.isArray(timestamps) ? timestamps : []).forEach(function (ts) {
+      if (ts == null || !isFinite(ts)) return;
+      var day = dayStartLocal(ts);
+      if (day <= now) seen[day] = true;
+    });
+    var keys = Object.keys(seen).map(Number).sort(function (a, b) { return a - b; });
+    var longest = 0, run = 0, previous = null;
+    keys.forEach(function (k) {
+      if (previous != null && k === addCalendarDays(previous, 1)) run++;
+      else run = 1;
+      if (run > longest) longest = run;
+      previous = k;
+    });
+    var cursor = seen[now] ? now : addCalendarDays(now, -1);
+    var current = 0;
+    var runStart = null;
+    if (seen[cursor]) {
+      while (seen[cursor]) { current++; runStart = cursor; cursor = addCalendarDays(cursor, -1); }
+    }
+    return { current: current, longest: longest, activeDays: keys.length, days: seen, runStart: runStart };
+  }
+
   /* ── Activity (14-day) ──────────────────────────────────── */
   function getActivity(days, cert) {
     days = days || 14;
@@ -953,6 +1005,7 @@
     weakQuestions: weakQuestions,
     updateStreak: updateStreak,
     getStreak: getStreak,
+    studyStreaks: studyStreaks,
     getActivity: getActivity,
     saveExamAttempt: saveExamAttempt,
     getExams: getExams,
