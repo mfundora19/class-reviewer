@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.8.0 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.9.0 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -2748,160 +2748,6 @@
     return L.join('\n');
   }
 
-  function viewStatsLegacy(root) {
-    var certId = App.core.getCurrentCertId();
-    var cert = App.content.getCert(certId);
-    root.appendChild(el('h1', { text: 'Stats' }));
-    if (!cert) { root.appendChild(emptyState('No certification selected', 'Pick a certification from the top bar to see stats.')); return; }
-    root.appendChild(el('div', { className: 'flex gap-sm mb-2', style: { flexWrap: 'wrap', alignItems: 'center' } }, [
-      el('span', { className: 'chip chip-muted', style: { color: cert.color, borderColor: 'currentColor' }, text: cert.name }),
-      el('span', { className: 'text-muted', style: { fontSize: '0.85rem' }, text: 'Stats are scoped to the active certification' })
-    ]));
-    var stats = App.store.getDashboardStats(certId);
-    var questionTotal = App.content.getByCert('questions', certId).length;
-    var seenQuestions = {};
-    App.store.getAnswers({ cert: certId }).forEach(function (answer) { seenQuestions[answer.qId] = true; });
-    var coverage = questionTotal ? Math.round((Object.keys(seenQuestions).length / questionTotal) * 100) : 0;
-    root.appendChild(el('div', { className: 'stat-grid' }, [
-      el('div', { className: 'stat-tile' }, [el('div', { className: 'stat-value', text: compactNumber(stats.totalAnswered) }), el('div', { className: 'stat-label', text: 'Answered' })]),
-      el('div', { className: 'stat-tile' }, [el('div', { className: 'stat-value', text: stats.accuracy + '%' }), el('div', { className: 'stat-label', text: 'Accuracy' })]),
-      el('div', { className: 'stat-tile' }, [el('div', { className: 'stat-value', text: coverage + '%' }), el('div', { className: 'stat-label', text: 'Question coverage' })]),
-      el('div', { className: 'stat-tile' }, [el('div', { className: 'stat-value', text: compactNumber(stats.streakDays) }), el('div', { className: 'stat-label', text: 'Streak' })]),
-      el('div', { className: 'stat-tile' }, [el('div', { className: 'stat-value', text: utils.formatTime(Math.round(stats.timeOnTask / 1000)) }), el('div', { className: 'stat-label', text: 'Time on task' })]),
-      el('div', { className: 'stat-tile' }, [el('div', { className: 'stat-value', text: compactNumber(stats.cardsDue) }), el('div', { className: 'stat-label', text: 'Cards due' })])
-    ]));
-    root.appendChild(el('h3', { className: 'mt-3 mb-1', text: 'Accuracy by chapter' }));
-    var chMap = App.content.getChapters(certId, 'questions');
-    var chKeys = Object.keys(chMap);
-    if (!chKeys.length) root.appendChild(el('p', { className: 'text-muted', text: 'No question chapters loaded for this certification.' }));
-    else chKeys.sort().forEach(function (ch) {
-      var acc = App.store.accuracyFor({ cert: certId, chapter: ch });
-      var row = el('div', { className: 'bar-row' });
-      row.appendChild(el('div', { className: 'bar-label', text: ch }));
-      var track = el('div', { className: 'bar-track' });
-      track.appendChild(el('div', { className: 'bar-fill', style: { width: (acc || 0) + '%', background: cert.color } }));
-      row.appendChild(track);
-      row.appendChild(el('div', { className: 'bar-value', text: acc != null ? acc + '%' : '—' }));
-      root.appendChild(row);
-    });
-    root.appendChild(el('h3', { className: 'mt-3 mb-1', text: 'Progress by chapter' }));
-    var chapterTable = el('table', { className: 'ref-table' });
-    chapterTable.appendChild(el('thead', {}, [el('tr', {}, [
-      el('th', { text: 'Chapter' }), el('th', { text: 'Seen' }), el('th', { text: 'Accuracy' })
-    ])]));
-    var chapterBody = el('tbody');
-    var hasChapters = false;
-    var chaptersMap = App.content.getChapters(certId, 'questions');
-    Object.keys(chaptersMap).sort().forEach(function (chapter) {
-      hasChapters = true;
-      var questions = chaptersMap[chapter];
-      var seen = {};
-      App.store.getAnswers({ cert: certId, chapter: chapter }).forEach(function (answer) { seen[answer.qId] = true; });
-      var acc = App.store.accuracyFor({ cert: certId, chapter: chapter });
-      chapterBody.appendChild(el('tr', {}, [
-        el('td', { text: chapter }),
-        el('td', { text: Object.keys(seen).length + ' / ' + questions.length }),
-        el('td', { text: acc != null ? acc + '%' : '—' })
-      ]));
-    });
-    if (hasChapters) {
-      chapterTable.appendChild(chapterBody);
-      root.appendChild(chapterTable);
-    } else root.appendChild(el('p', { className: 'text-muted', text: 'No question chapters are loaded yet.' }));
-    root.appendChild(el('h3', { className: 'mt-3 mb-1', text: '14-day activity' }));
-    var activity = App.store.getActivity(14, certId);
-    var maxC = Math.max.apply(null, activity.map(function (d) { return d.count; }).concat([1]));
-    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'activity-chart');
-    svg.setAttribute('viewBox', '0 0 420 80');
-    var w = 420 / activity.length;
-    activity.forEach(function (d, i) {
-      var h = Math.max(2, (d.count / maxC) * 65);
-      var rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rect.setAttribute('x', i * w + 3);
-      rect.setAttribute('y', 70 - h);
-      rect.setAttribute('width', w - 6);
-      rect.setAttribute('height', h);
-      rect.setAttribute('rx', '3');
-      rect.setAttribute('fill', d.count ? 'var(--accent-cyan)' : 'var(--border)');
-      svg.appendChild(rect);
-    });
-    root.appendChild(svg);
-    var weak = App.store.weakQuestions(60, certId);
-    if (weak.length) {
-      root.appendChild(el('h3', { className: 'mt-3 mb-1', text: 'Weakest areas' }));
-      var tagWeak = {};
-      weak.forEach(function (w) {
-        (w.tags || []).forEach(function (t) {
-          if (!tagWeak[t]) tagWeak[t] = [];
-          tagWeak[t].push(w.accuracy);
-        });
-      });
-      Object.keys(tagWeak).slice(0, 8).forEach(function (t) {
-        var avg = Math.round(tagWeak[t].reduce(function (a, b) { return a + b; }, 0) / tagWeak[t].length);
-        root.appendChild(el('div', { className: 'flex-between mb-1' }, [
-          el('span', { className: 'chip chip-red', text: t }),
-          el('span', { className: 'text-muted mono', text: avg + '% avg' })
-        ]));
-      });
-    }
-    var weeklyFc = App.store.weeklyReviewRecommendations(8, certId);
-    root.appendChild(el('h3', { className: 'mt-3 mb-1', text: 'Flashcard review — this week' }));
-    if (!weeklyFc.length) {
-      root.appendChild(el('p', { className: 'text-muted', text: 'No flashcard difficulties recorded this week.' }));
-    } else {
-      weeklyFc.forEach(function (w) {
-        var row = el('div', { className: 'flex-between mb-1' });
-        var label = el('div', { className: 'flex gap-sm', style: { alignItems: 'center', flexWrap: 'wrap' } });
-        label.appendChild(el('span', { className: 'chip chip-red', text: w.tag }));
-        label.appendChild(el('span', { className: 'text-muted', style: { fontSize: '0.82rem' },
-          text: (w.cert || '') + (w.chapter ? ' → ' + w.chapter : '') }));
-        row.appendChild(label);
-        row.appendChild(el('span', { className: 'text-muted mono', text: compactNumber(w.agains) + ' again · ' + compactNumber(w.cards) + ' cards' }));
-        root.appendChild(row);
-      });
-    }
-    var exams = App.store.getExams(certId);
-    root.appendChild(el('h3', { className: 'mt-3 mb-1', text: 'Exam history' }));
-    if (!exams.length) root.appendChild(el('p', { className: 'text-muted', text: 'No exam attempts yet.' }));
-    else {
-      var table = el('table', { className: 'ref-table' });
-      table.appendChild(el('thead', {}, [el('tr', {}, [el('th', { text: 'Date' }), el('th', { text: 'Cert' }), el('th', { text: 'Score' }), el('th', { text: 'Result' })])]));
-      var tbody = el('tbody');
-      exams.slice(0, 20).forEach(function (ex) {
-        tbody.appendChild(el('tr', {}, [
-          el('td', { text: utils.formatDate(ex.ts) }),
-          el('td', { text: ex.cert }),
-          el('td', { text: ex.score + '%' }),
-          el('td', {}, [el('span', { className: 'chip ' + (ex.passed ? 'chip-green' : 'chip-red'), text: ex.passed ? 'Pass' : 'Fail' })])
-        ]));
-      });
-      table.appendChild(tbody);
-      root.appendChild(table);
-    }
-    root.appendChild(el('h3', { className: 'mt-3 mb-1', text: 'Export' }));
-    var expRow = el('div', { className: 'flex gap-sm', style: { flexWrap: 'wrap' } });
-    expRow.appendChild(el('button', {
-      className: 'btn btn-secondary btn-sm', text: 'CSV answer log',
-      onClick: function () {
-        utils.downloadBlob(new Blob([App.store.exportAnswersCSV(certId)], { type: 'text/csv' }), 'reviewapp-answers.csv');
-      }
-    }));
-    expRow.appendChild(el('button', {
-      className: 'btn btn-secondary btn-sm', text: 'JSON full backup',
-      onClick: function () {
-        utils.downloadBlob(new Blob([JSON.stringify(App.store.exportFullBackup(), null, 2)], { type: 'application/json' }), 'reviewapp-backup.json');
-      }
-    }));
-    expRow.appendChild(el('button', {
-      className: 'btn btn-secondary btn-sm', text: 'Markdown report',
-      onClick: function () {
-        utils.downloadBlob(new Blob([buildMarkdownReport(certId)], { type: 'text/markdown' }), 'reviewapp-report.md');
-      }
-    }));
-    root.appendChild(expRow);
-  }
-
   function viewStats(root) {
     var certId = App.core.getCurrentCertId();
     var cert = App.content.getCert(certId);
@@ -2912,12 +2758,12 @@
     }
 
     var questions = App.content.getByCert('questions', certId);
-    var cards = App.content.getByCert('flashcards', certId);
     var allAnswers = App.store.getAnswers({ cert: certId });
     var allReviews = App.store.getCardReviews({ cert: certId });
     var exams = App.store.getExams(certId);
     var certColor = cert.color || 'var(--accent-cyan)';
     var selectedDays = 14;
+    var STREAK_MILESTONES = [7, 14, 30, 60, 100];
 
     function chapterNumber(name, fallback) {
       var n = App.content.chapterNumber ? App.content.chapterNumber(name) : null;
@@ -2929,13 +2775,15 @@
       return value.replace(/^Ch\s*\d+\s*[·:-]?\s*/i, '') || value;
     }
 
-    function chapterKeyFor(type, chapter) {
-      if (!chapter) return null;
-      return App.content.findChapter ? App.content.findChapter(certId, type, chapter) : chapter;
-    }
-
     function dayStart(ts) {
       var d = new Date(ts || Date.now());
+      d.setHours(0, 0, 0, 0);
+      return d.getTime();
+    }
+
+    function shiftDay(dayTs, n) {
+      var d = new Date(dayTs);
+      d.setDate(d.getDate() + n);
       d.setHours(0, 0, 0, 0);
       return d.getTime();
     }
@@ -2989,25 +2837,6 @@
       requestAnimationFrame(frame);
     }
 
-    function animatedRing(pct, label) {
-      var wrap = el('div', { className: 'stats-ring-wrap' });
-      var svg = progressRing(0, 154, certColor);
-      svg.classList.add('stats-ring-svg');
-      svg.setAttribute('aria-label', (pct == null ? 'No coverage data' : pct + '%') + ' ' + label);
-      var fg = svg.querySelector('.progress-ring-fg');
-      var circumference = Number(fg.getAttribute('stroke-dasharray')) || 1;
-      var target = pct == null ? circumference : circumference - (Math.max(0, Math.min(100, pct)) / 100) * circumference;
-      fg.style.strokeDashoffset = String(circumference);
-      wrap.appendChild(svg);
-      var strong = el('strong', { text: pct == null ? '—' : '0%' });
-      wrap.appendChild(el('div', { className: 'stats-ring-center' }, [strong, el('span', { text: label })]));
-      function finish() { fg.style.strokeDashoffset = String(target); }
-      if (App.core.motionEnabled()) requestAnimationFrame(function () { requestAnimationFrame(finish); });
-      else finish();
-      if (pct != null) animateMetric(strong, pct, '%');
-      return wrap;
-    }
-
     function section(kicker, title, hint, className) {
       var panel = el('section', { className: 'stats-section' + (className ? ' ' + className : '') });
       var head = el('div', { className: 'stats-section-head' });
@@ -3036,29 +2865,38 @@
       return items.filter(function (item) { return !days || inRange(item.ts, days); });
     }
 
-    function activityEvents() {
-      var events = [];
-      allAnswers.forEach(function (a) { events.push({ ts: a.ts, kind: 'quiz', chapter: a.chapter, value: a.correct ? 1 : 0 }); });
-      allReviews.forEach(function (r) { events.push({ ts: r.ts || r.sessionTs, kind: 'flashcards', chapter: r.chapter, value: r.outcome === 'next' ? 1 : 0 }); });
-      return events.filter(function (e) { return e.ts; }).sort(function (a, b) { return a.ts - b.ts; });
+    // Every timestamp behind the streak: completed quiz answers (first
+    // attempts only — retries never reach the log), exam answers, and
+    // graded flashcard reviews. Sessions, page visits, and abandoned
+    // quizzes leave no record, so they can never feed the streak.
+    function streakTimestamps() {
+      var ts = [];
+      allAnswers.forEach(function (a) { if (a.ts) ts.push(a.ts); });
+      allReviews.forEach(function (r) { if (r.ts) ts.push(r.ts); else if (r.sessionTs) ts.push(r.sessionTs); });
+      return ts;
     }
 
-    function streaks(events) {
-      var days = {};
-      events.forEach(function (event) { days[dayStart(event.ts)] = true; });
-      var keys = Object.keys(days).map(Number).sort(function (a, b) { return a - b; });
-      var longest = 0, run = 0, previous = null;
-      keys.forEach(function (key) {
-        if (previous != null && key === previous + 86400000) run++;
-        else run = 1;
-        if (run > longest) longest = run;
-        previous = key;
-      });
-      var cursor = dayStart(Date.now());
-      if (!days[cursor]) cursor -= 86400000;
-      var current = 0;
-      while (days[cursor]) { current++; cursor -= 86400000; }
-      return { current: current, longest: longest, activeDays: keys.length };
+    function celebratedMilestone() {
+      var settings = App.store.getSettings() || {};
+      return Number((settings.streakMilestones || {})[certId]) || 0;
+    }
+
+    function recordMilestone(n) {
+      var settings = Object.assign({}, App.store.getSettings());
+      var marks = Object.assign({}, settings.streakMilestones);
+      marks[certId] = n;
+      settings.streakMilestones = marks;
+      App.store.saveSettings(settings);
+    }
+
+    function launchChapter(type, row) {
+      if (type === 'quiz' && row.questions.length) {
+        sessionStorage.setItem('reviewapp.quizSetup', JSON.stringify({ mode: 'chapter', cert: certId, chapter: row.qKey }));
+        App.core.navigate('#/quiz');
+      } else if (type === 'flashcards' && row.fKey) {
+        sessionStorage.setItem('reviewapp.fcSetup', JSON.stringify({ cert: certId, chapter: row.fKey }));
+        App.core.navigate('#/flashcards');
+      }
     }
 
     function buildChapterRows() {
@@ -3080,8 +2918,6 @@
           qKey: qKey || chapter, fKey: fKey, questions: qItems, cards: fItems,
           qAnswers: qAnswers, fReviews: fReviews, seenQuestions: item.questionsSeen, reviewedCards: item.flashcardsReviewed,
           coverage: item.coverage, accuracy: item.questionAccuracy,
-          // Keep the dashboard's chapter numbers tied to the same canonical
-          // performance record used by Stats, including cards and quizzes.
           questionTotal: item.questions, cardTotal: item.flashcards,
           status: item.coverage >= 90 && (item.questionAccuracy == null || item.questionAccuracy >= 80) ? 'Strong' : item.questionAccuracy != null && item.questionAccuracy < 60 && qAnswers.length >= 3 ? 'Needs review' : item.coverage > 0 ? 'In progress' : 'Not started',
           lastTs: Math.max.apply(null, qAnswers.concat(fReviews).map(function (x) { return x.ts || x.sessionTs || 0; }).concat([0]))
@@ -3089,68 +2925,9 @@
       });
     }
 
-    /* Legacy chapter-row implementation removed; the store is the canonical
-       source for every chapter metric shown in Stats. */
-    /*
-      function addKeys(map) {
-        Object.keys(map).forEach(function (key) {
-          var number = App.content.chapterNumber ? App.content.chapterNumber(key) : null;
-          var existing = keys.find(function (item) {
-            return (number != null && item.number === number) || item.key === key;
-          });
-          if (!existing) keys.push({ key: key, number: number });
-        });
-      }
-      addKeys(qMap); addKeys(fMap);
-      keys.sort(function (a, b) {
-        if (a.number != null && b.number != null) return a.number - b.number;
-        if (a.number != null) return -1;
-        if (b.number != null) return 1;
-        return a.key.localeCompare(b.key);
-      });
-
-      return keys.map(function (entry, index) {
-        var chapter = entry.key;
-        var qKey = chapterKeyFor('questions', chapter) || chapter;
-        var fKey = chapterKeyFor('flashcards', chapter);
-        var qItems = qMap[qKey] || [];
-        var fItems = fKey ? (fMap[fKey] || []) : [];
-        var qAnswers = allAnswers.filter(function (a) { return chapterKeyFor('questions', a.chapter) === qKey; });
-        var qSeen = {}; qAnswers.forEach(function (a) { if (a.qId) qSeen[a.qId] = true; });
-        var fReviews = allReviews.filter(function (r) {
-          return chapterKeyFor('flashcards', r.chapter) === fKey || (!fKey && chapterKeyFor('questions', r.chapter) === qKey);
-        });
-        var fSeen = {}; fReviews.forEach(function (r) { if (r.cardId) fSeen[r.cardId] = true; });
-        var components = [];
-        if (qItems.length) components.push(qItems.length ? Object.keys(qSeen).length / qItems.length : 0);
-        if (fItems.length) components.push(fItems.length ? Object.keys(fSeen).length / fItems.length : 0);
-        var coverage = components.length ? Math.round((components.reduce(function (a, b) { return a + b; }, 0) / components.length) * 100) : 0;
-        var qAccuracy = accuracy(qAnswers);
-        var status = coverage >= 90 && (qAccuracy == null || qAccuracy >= 80) ? 'Strong' : coverage > 0 ? 'In progress' : 'Not started';
-        if (qAccuracy != null && qAccuracy < 60 && qAnswers.length >= 3) status = 'Needs review';
-        return {
-          key: chapter,
-          number: chapterNumber(chapter, index),
-          title: chapterTitle(chapter),
-          qKey: qKey,
-          fKey: fKey,
-          questions: qItems,
-          cards: fItems,
-          qAnswers: qAnswers,
-          fReviews: fReviews,
-          seenQuestions: Object.keys(qSeen).length,
-          reviewedCards: Object.keys(fSeen).length,
-          coverage: Math.min(100, coverage),
-          accuracy: qAccuracy,
-          status: status,
-          lastTs: Math.max.apply(null, qAnswers.concat(fReviews).map(function (x) { return x.ts || x.sessionTs || 0; }).concat([0]))
-        };
-      });
-    */
-
     function renderLineChart(points, color, label) {
       var usable = points.filter(function (p) { return p.value != null; });
-      if (!usable.length) return emptyPanel('Performance trends will appear here', 'Complete a few study sessions to build a meaningful trend.');
+      if (!usable.length) return emptyPanel('Performance trends will appear here', 'Complete a few quizzes to build a meaningful trend.');
       var svg = svgNode('svg', { class: 'stats-line-chart', viewBox: '0 0 760 240', role: 'img', 'aria-label': label });
       var left = 42, top = 18, width = 690, height = 172;
       [0, 25, 50, 75, 100].forEach(function (tick) {
@@ -3203,45 +2980,6 @@
       return svg;
     }
 
-    function renderHorizontalBars(items, color) {
-      var wrap = el('div', { className: 'stats-bars' });
-      if (!items.length) { wrap.appendChild(emptyPanel('No comparison data yet', 'Use more than one quiz mode to compare performance.')); return wrap; }
-      items.forEach(function (item) {
-        var row = el('div', { className: 'stats-bar-item' });
-        row.appendChild(el('div', { className: 'stats-bar-meta' }, [el('span', { text: item.label }), el('strong', { text: item.value == null ? '—' : item.value + '%' })]));
-        var track = el('div', { className: 'stats-bar-track' });
-        var fill = el('span', { className: 'stats-bar-fill', style: { width: '0%', backgroundColor: item.color || color } });
-        track.appendChild(fill); row.appendChild(track); wrap.appendChild(row);
-        if (item.value != null) {
-          if (App.core.motionEnabled()) requestAnimationFrame(function () { fill.style.width = item.value + '%'; });
-          else fill.style.width = item.value + '%';
-        }
-      });
-      return wrap;
-    }
-
-    function renderDonut(correct, total, color, title) {
-      if (!total) return emptyPanel('No answer history yet', 'Complete a quiz or exam to see the answer distribution.');
-      var pct = Math.round((correct / total) * 100);
-      var svg = svgNode('svg', { class: 'stats-donut', viewBox: '0 0 100 100', role: 'img', 'aria-label': title + ': ' + compactNumber(correct) + ' correct of ' + compactNumber(total) });
-      var r = 37, c = 2 * Math.PI * r;
-      svg.appendChild(svgNode('circle', { cx: 50, cy: 50, r: r, class: 'stats-donut-bg', fill: 'none', 'stroke-width': 10 }));
-      var fg = svgNode('circle', { cx: 50, cy: 50, r: r, class: 'stats-donut-fg', fill: 'none', 'stroke-width': 10, stroke: color, 'stroke-dasharray': c, 'stroke-dashoffset': c, transform: 'rotate(-90 50 50)' });
-      svg.appendChild(fg);
-      var text = svgNode('text', { x: 50, y: 48, class: 'stats-donut-value', 'text-anchor': 'middle' }); text.textContent = '0%'; svg.appendChild(text);
-      var sub = svgNode('text', { x: 50, y: 60, class: 'stats-donut-label', 'text-anchor': 'middle' }); sub.textContent = title; svg.appendChild(sub);
-      var target = c - (correct / total) * c;
-      if (App.core.motionEnabled()) requestAnimationFrame(function () { fg.style.strokeDashoffset = target; }); else fg.style.strokeDashoffset = target;
-      animateMetric(text, pct, '%');
-      return svg;
-    }
-
-    function renderOutcomeTrend(reviews, days) {
-      var points = makeBuckets(days, reviews, function (r) { return r.outcome === 'next' ? 1 : 0; });
-      points.forEach(function (p) { p.value = p.total ? Math.round((p.success / p.total) * 100) : null; });
-      return renderLineChart(points, certColor, 'Flashcard Next rate over time');
-    }
-
     function makeBuckets(days, items, successFn) {
       var events = items.filter(function (x) { return x.ts || x.sessionTs; });
       var today = dayStart(Date.now());
@@ -3266,30 +3004,93 @@
       return points;
     }
 
-    function launchChapter(type, row) {
-      if (type === 'quiz' && row.questions.length) {
-        sessionStorage.setItem('reviewapp.quizSetup', JSON.stringify({ mode: 'chapter', cert: certId, chapter: row.qKey }));
-        App.core.navigate('#/quiz');
-      } else if (type === 'flashcards' && row.fKey) {
-        sessionStorage.setItem('reviewapp.fcSetup', JSON.stringify({ cert: certId, chapter: row.fKey }));
-        App.core.navigate('#/flashcards');
+    /* ── Streak hero ────────────────────────────────────────
+       Original visual: a flame mark, the headline count, one row of day
+       cells for the ongoing run (capped at 14), and the all-time best.
+       Cells light up sequentially via CSS delays (see the animation commit
+       for the reveal); with motion off everything renders lit at once. */
+    function renderStreakHero() {
+      var s = App.store.studyStreaks(streakTimestamps());
+      var todayStart = dayStart(Date.now());
+      var studiedToday = !!s.days[todayStart];
+      var wrap = el('div', { className: 'streak-hero' + (s.current ? ' is-active' : '') + (studiedToday ? ' is-today' : '') });
+      var flame = el('div', { className: 'streak-flame' + (s.current ? '' : ' is-dim'), 'aria-hidden': 'true' });
+      flame.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="streak-flame-outer" d="M12 2.5c-2.6 4.2-5.5 6.3-5.5 11a5.5 5.5 0 0 0 11 0c0-2.3-1.1-3.9-2.3-5.4-.9 1.2-1.9 2.2-2.4 3.1.1-2.6-.1-6-0.8-8.7z"/><path class="streak-flame-inner" d="M12 21a3.2 3.2 0 0 1-3.2-3.2c0-1.5.9-2.4 1.7-3.3.5.6 1 1.1 1.2 1.7.2-1.3.3-2.9.3-4.2 1.3 1.9 3.2 3 3.2 5.8A3.2 3.2 0 0 1 12 21z"/></svg>';
+      wrap.appendChild(flame);
+      var copy = el('div', { className: 'streak-copy' });
+      copy.appendChild(el('div', { className: 'stats-kicker', text: 'Study streak' }));
+      var message = '';
+      if (!s.activeDays) {
+        copy.appendChild(el('h2', { className: 'streak-count', text: 'No streak yet' }));
+        message = 'Complete a quiz or review some flashcards to light your first day.';
+      } else if (!s.current) {
+        copy.appendChild(el('h2', { className: 'streak-count', text: 'Streak ended' }));
+        message = 'Your run ended. Study today to start a new one.';
+      } else {
+        copy.appendChild(el('h2', { className: 'streak-count', text: s.current + '-day streak' }));
+        if (s.current === 1) message = 'First day done. Come back tomorrow to reach day 2.';
+        else if (studiedToday) message = 'Studied today — ' + s.current + ' consecutive days. See you tomorrow.';
+        else message = 'Study today to reach day ' + (s.current + 1) + '.';
       }
+      var milestone = STREAK_MILESTONES.indexOf(s.current) >= 0 ? s.current : 0;
+      if (milestone && milestone > celebratedMilestone()) {
+        recordMilestone(milestone);
+        copy.appendChild(el('span', { className: 'streak-milestone is-new', text: milestone + '-day milestone!' }));
+      } else if (milestone) {
+        copy.appendChild(el('span', { className: 'streak-milestone', text: milestone + '-day milestone' }));
+      }
+      copy.appendChild(el('p', { className: 'streak-message', text: message }));
+      var strip = el('div', { className: 'streak-days', role: 'img', 'aria-label': streakAriaLabel(s) });
+      if (!s.activeDays) {
+        for (var e = 0; e < 7; e++) strip.appendChild(el('span', { className: 'streak-day', 'aria-hidden': 'true' }));
+      } else if (s.current) {
+        var shown = Math.min(s.current, 14);
+        var endDay = studiedToday ? todayStart : shiftDay(todayStart, -1);
+        var startDay = endDay;
+        for (var b = 1; b < shown; b++) startDay = shiftDay(startDay, -1);
+        for (var d = startDay; d <= endDay; d = shiftDay(d, 1)) {
+          strip.appendChild(el('span', { className: 'streak-day is-lit' + (d === endDay && studiedToday ? ' is-today' : ''), 'aria-hidden': 'true' }));
+        }
+        if (s.current > shown) strip.appendChild(el('span', { className: 'streak-more', text: '+' + (s.current - shown) }));
+      } else {
+        for (var w = 6; w >= 0; w--) {
+          var dayTs = shiftDay(todayStart, -w);
+          strip.appendChild(el('span', { className: 'streak-day' + (s.days[dayTs] ? ' is-lit is-past' : ''), 'aria-hidden': 'true' }));
+        }
+      }
+      copy.appendChild(strip);
+      var meta = el('div', { className: 'streak-meta' });
+      if (s.longest) meta.appendChild(el('span', { className: 'streak-best', text: 'Best: ' + s.longest + ' day' + (s.longest === 1 ? '' : 's') }));
+      if (!s.activeDays || (!s.current && !studiedToday)) {
+        meta.appendChild(el('button', { className: 'btn btn-primary btn-sm', text: 'Practice now', onClick: function () { App.core.navigate('#/quiz'); } }));
+      }
+      if (meta.childNodes.length) copy.appendChild(meta);
+      wrap.appendChild(copy);
+      var panel = section('Consistency', 'Study streak', s.longest ? 'All-time best ' + s.longest + ' days' : 'Complete study activity to begin', 'stats-streak-section');
+      panel.appendChild(wrap);
+      return panel;
+    }
+
+    function streakAriaLabel(s) {
+      if (!s.activeDays) return 'No study streak yet';
+      if (!s.current) return 'Study streak ended. Longest run ' + s.longest + ' days';
+      return 'Current study streak ' + s.current + ' days. Longest run ' + s.longest + ' days';
     }
 
     var rootPage = el('div', { className: 'stats-page' });
     rootPage.style.setProperty('--stats-accent', certColor);
     var header = el('header', { className: 'stats-header' });
     var headerCopy = el('div', { className: 'stats-header-copy' });
-    headerCopy.appendChild(el('div', { className: 'stats-kicker', text: 'Active certification · Analysis center' }));
+    headerCopy.appendChild(el('div', { className: 'stats-kicker', text: 'Active certification' }));
     headerCopy.appendChild(el('h1', { text: 'Statistics' }));
-    headerCopy.appendChild(el('p', { text: cert.name + ' · Detailed performance, progress, and study analytics' }));
+    headerCopy.appendChild(el('p', { text: cert.name + ' · Consistency, performance, and what to study next' }));
     header.appendChild(headerCopy);
     header.appendChild(el('div', { className: 'stats-cert-badge', style: { borderColor: certColor, color: certColor } }, [el('span', { className: 'stats-cert-dot', style: { background: certColor } }), el('span', { text: cert.name })]));
     rootPage.appendChild(header);
 
     var toolbar = el('div', { className: 'stats-toolbar', 'aria-label': 'Statistics controls' });
-    toolbar.appendChild(el('span', { className: 'stats-toolbar-label', text: 'Analysis range' }));
-    var rangeSelect = el('select', { className: 'form-control stats-range-select', 'aria-label': 'Analysis range' });
+    toolbar.appendChild(el('span', { className: 'stats-toolbar-label', text: 'Trend range' }));
+    var rangeSelect = el('select', { className: 'form-control stats-range-select', 'aria-label': 'Trend range' });
     [[7, '7 days'], [14, '14 days'], [30, '30 days'], [90, '90 days'], [null, 'All time']].forEach(function (option) {
       rangeSelect.appendChild(el('option', { value: option[0] == null ? 'all' : String(option[0]), text: option[1] }));
     });
@@ -3301,16 +3102,21 @@
     rootPage.appendChild(toolbar);
 
     function updateRangeLabel() {
+      updateRangeLabelText(rangeLabel, selectedDays);
+    }
+
+    function updateRangeLabelText(node, days) {
       var endTs = Date.now();
       var text;
-      if (selectedDays == null) {
-        var evts = activityEvents();
-        var first = evts.length ? evts[0].ts : null;
+      if (days == null) {
+        var first = null;
+        allAnswers.forEach(function (a) { if (a.ts && (first == null || a.ts < first)) first = a.ts; });
+        allReviews.forEach(function (r) { var ts = r.ts || r.sessionTs; if (ts && (first == null || ts < first)) first = ts; });
         text = first ? utils.formatDate(first) + ' → ' + utils.formatDate(endTs) : 'All recorded activity';
       } else {
-        text = utils.formatDate(sinceFor(selectedDays)) + ' → ' + utils.formatDate(endTs);
+        text = utils.formatDate(sinceFor(days)) + ' → ' + utils.formatDate(endTs);
       }
-      rangeLabel.textContent = text;
+      node.textContent = text;
     }
     updateRangeLabel();
 
@@ -3320,110 +3126,52 @@
 
     function renderBody() {
       body.innerHTML = '';
-      var rangeAnswers = filtered(allAnswers, selectedDays);
-      var rangeReviews = filtered(allReviews, selectedDays);
       var regularAnswers = allAnswers.filter(function (a) { return a.mode !== 'exam'; });
-      var rangeRegularAnswers = rangeAnswers.filter(function (a) { return a.mode !== 'exam'; });
-      var currentAccuracy = accuracy(regularAnswers);
-      var totalAccuracy = accuracy(allAnswers);
       var seenQuestions = {}; allAnswers.forEach(function (a) { if (a.qId) seenQuestions[a.qId] = true; });
-      var reviewedCards = {}; allReviews.forEach(function (r) { if (r.cardId) reviewedCards[r.cardId] = true; });
-      var coverage = questions.length ? Math.round((Object.keys(seenQuestions).length / questions.length) * 100) : (cards.length ? Math.round((Object.keys(reviewedCards).length / cards.length) * 100) : null);
-      var rows = buildChapterRows();
-      var completedChapters = rows.filter(function (r) { return r.coverage >= 100; }).length;
-      var inProgressChapters = rows.filter(function (r) { return r.coverage > 0 && r.coverage < 100; }).length;
-      var streak = streaks(activityEvents());
-      var studyDays = streak.activeDays;
+      var coverage = questions.length ? Math.round((Object.keys(seenQuestions).length / questions.length) * 100) : null;
+      var currentAccuracy = accuracy(regularAnswers);
       var prevStart = selectedDays == null ? 0 : sinceFor(selectedDays) - selectedDays * 86400000;
       var prevAnswers = selectedDays == null ? [] : regularAnswers.filter(function (a) { return a.ts >= prevStart && a.ts < sinceFor(selectedDays); });
-      var delta = selectedDays == null || prevAnswers.length < 3 ? null : relativeChange(accuracy(rangeRegularAnswers), accuracy(prevAnswers));
+      var delta = selectedDays == null || prevAnswers.length < 3 ? null : relativeChange(accuracy(regularAnswers.filter(function (a) { return inRange(a.ts, selectedDays); })), accuracy(prevAnswers));
+      var rows = buildChapterRows();
 
-      var snapshot = section('Overview', 'Performance snapshot', selectedDays == null ? 'All recorded activity' : 'Current certification · selected period', 'stats-snapshot-section');
-      var snapshotGrid = el('div', { className: 'stats-metric-grid' });
-      snapshotGrid.appendChild(metricTile('Overall accuracy', totalAccuracy == null ? '—' : totalAccuracy + '%', delta == null ? (allAnswers.length ? 'Based on ' + compactNumber(allAnswers.length) + ' answers' : 'No quiz history yet') : (delta >= 0 ? '+' : '') + delta + ' pts vs previous ' + selectedDays + ' days', delta != null && delta >= 0 ? 'positive' : delta != null ? 'negative' : ''));
-      snapshotGrid.appendChild(metricTile('Certification coverage', coverage == null ? '—' : coverage + '%', questions.length ? compactNumber(Object.keys(seenQuestions).length) + ' / ' + compactNumber(questions.length) + ' questions explored' : 'No question content loaded', 'accent'));
-      snapshotGrid.appendChild(metricTile('Questions answered', allAnswers.length ? allAnswers.length : '—', allAnswers.length ? compactNumber(uniqueCount(allAnswers, 'qId')) + ' unique questions' : 'Complete a quiz to begin'));
-      snapshotGrid.appendChild(metricTile('Flashcards reviewed', allReviews.length ? allReviews.length : '—', allReviews.length ? compactNumber(Object.keys(reviewedCards).length) + ' unique cards' : 'No card reviews yet'));
-      snapshotGrid.appendChild(metricTile('Study streak', streak.current ? streak.current + ' days' : '—', streak.longest ? 'Best: ' + streak.longest + ' days' : 'No active streak yet'));
-      snapshotGrid.appendChild(metricTile('Active study days', studyDays ? studyDays : '—', studyDays ? 'Across all recorded activity' : 'No activity yet'));
-      snapshot.appendChild(snapshotGrid);
-      body.appendChild(snapshot);
+      body.appendChild(renderStreakHero());
 
-      var insights = section('Interpretation', 'Insights', 'The clearest signals from your current data', 'stats-insights-section');
-      var insightGrid = el('div', { className: 'stats-insight-grid' });
-      var weakest = rows.filter(function (r) { return r.accuracy != null && r.qAnswers.length >= 3; }).sort(function (a, b) { return a.accuracy - b.accuracy; })[0];
-      var best = rows.filter(function (r) { return r.accuracy != null && r.qAnswers.length >= 3; }).sort(function (a, b) { return b.accuracy - a.accuracy; })[0];
-      var flashNow = rangeReviews.length ? Math.round((rangeReviews.filter(function (r) { return r.outcome === 'again'; }).length / rangeReviews.length) * 100) : null;
-      var flashPrevious = prevStart ? allReviews.filter(function (r) { return r.ts >= prevStart && r.ts < sinceFor(selectedDays); }) : [];
-      var flashOldRate = flashPrevious.length ? Math.round((flashPrevious.filter(function (r) { return r.outcome === 'again'; }).length / flashPrevious.length) * 100) : null;
-      var insightsData = [];
-      if (weakest) insightsData.push({ tone: 'warn', icon: '!', title: weakest.title + ' needs attention', text: weakest.accuracy + '% accuracy across ' + weakest.qAnswers.length + ' question attempts.', action: 'Practice quiz', fn: function () { launchChapter('quiz', weakest); } });
-      if (delta != null && Math.abs(delta) >= 2) insightsData.push({ tone: delta > 0 ? 'good' : 'warn', icon: delta > 0 ? '↑' : '↓', title: delta > 0 ? 'Accuracy is improving' : 'Accuracy is slipping', text: (delta > 0 ? '+' : '') + delta + ' percentage points compared with the previous period.', action: 'View trend', fn: function () { var target = rootPage.querySelector('.stats-trend-section'); if (target) target.scrollIntoView({ behavior: App.core.motionEnabled() ? 'smooth' : 'auto' }); } });
-      if (flashNow != null && flashOldRate != null && Math.abs(flashNow - flashOldRate) >= 3) insightsData.push({ tone: flashNow < flashOldRate ? 'good' : 'warn', icon: flashNow < flashOldRate ? '↓' : '↑', title: flashNow < flashOldRate ? 'Flashcard retention is improving' : 'Flashcards need reinforcement', text: 'Again rate moved from ' + flashOldRate + '% to ' + flashNow + '% in the selected period.', action: 'Open Flashcards', fn: function () { App.core.navigate('#/flashcards'); } });
-      if (!insightsData.length && best) insightsData.push({ tone: 'good', icon: '✓', title: best.title + ' is a strength', text: best.accuracy + '% accuracy across ' + best.qAnswers.length + ' question attempts.', action: 'Keep practicing', fn: function () { launchChapter('quiz', best); } });
-      if (exams.length) {
-        var threshold = App.store.getPassThreshold(certId);
-        var recentExams = exams.slice(0, 3);
-        var passedRecent = recentExams.filter(function (e) { return e.passed; }).length;
-        insightsData.push({ tone: passedRecent === recentExams.length ? 'good' : 'neutral', icon: passedRecent === recentExams.length ? '✓' : 'i', title: passedRecent === recentExams.length ? 'Exam trend is on target' : 'Exam practice still has room', text: compactNumber(passedRecent) + ' of ' + compactNumber(recentExams.length) + ' recent simulations passed the ' + threshold + '% threshold.', action: 'View exam analysis', fn: function () { var target = rootPage.querySelector('.stats-exam-section'); if (target) target.scrollIntoView({ behavior: App.core.motionEnabled() ? 'smooth' : 'auto' }); } });
+      var metrics = section('Performance', 'How you are doing', selectedDays == null ? 'All recorded activity' : 'Current certification · selected period');
+      var metricGrid = el('div', { className: 'stats-metric-grid cols-3' });
+      metricGrid.appendChild(metricTile('Accuracy', currentAccuracy == null ? '—' : currentAccuracy + '%', delta == null ? (regularAnswers.length ? 'Based on ' + compactNumber(regularAnswers.length) + ' answers' : 'No quiz history yet') : (delta >= 0 ? '+' : '') + delta + ' pts vs previous ' + selectedDays + ' days', delta != null && delta >= 0 ? 'positive' : delta != null ? 'negative' : ''));
+      metricGrid.appendChild(metricTile('Coverage', coverage == null ? '—' : coverage + '%', questions.length ? compactNumber(Object.keys(seenQuestions).length) + ' / ' + compactNumber(questions.length) + ' questions seen' : 'No question content loaded', 'accent'));
+      metricGrid.appendChild(metricTile('Answered', allAnswers.length ? allAnswers.length : '—', allAnswers.length ? compactNumber(uniqueCount(allAnswers, 'qId')) + ' unique questions' : 'Complete a quiz to begin'));
+      metrics.appendChild(metricGrid);
+      body.appendChild(metrics);
+
+      var trend = section('Performance', 'Accuracy over time', 'Correct first attempts per period', 'stats-trend-section');
+      var trendItems = filtered(allAnswers, selectedDays).filter(function (a) { return a.mode !== 'exam'; });
+      trend.appendChild(el('div', { className: 'stats-chart-wrap' }, [renderLineChart(makeBuckets(selectedDays, trendItems, function (item) { return !!item.correct; }), certColor, 'Quiz accuracy over time')]));
+      body.appendChild(trend);
+
+      var focus = section('Priorities', 'Focus next', 'Chapters with enough attempts to trust');
+      var focusRows = rows.filter(function (r) { return r.accuracy != null && r.qAnswers.length >= 3 && r.accuracy < 70; }).sort(function (a, b) { return a.accuracy - b.accuracy; }).slice(0, 3);
+      if (!focusRows.length) {
+        focus.appendChild(emptyPanel(rows.some(function (r) { return r.qAnswers.length >= 3; }) ? 'No chapters need attention' : 'Focus areas will appear here', rows.some(function (r) { return r.qAnswers.length >= 3; }) ? 'Every attempted chapter is at 70% accuracy or above. Nice work.' : 'Answer at least 3 questions in a chapter to reveal its accuracy.'));
+      } else {
+        var focusList = el('div', { className: 'stats-focus-list' });
+        focusRows.forEach(function (row) {
+          var item = el('div', { className: 'stats-focus-item' });
+          item.appendChild(el('div', { className: 'stats-focus-copy' }, [el('strong', { html: inlineHtml(row.title) }), el('small', { text: row.accuracy + '% accuracy · ' + compactNumber(row.qAnswers.length) + ' attempts' })]));
+          item.appendChild(el('button', { className: 'btn btn-primary btn-xs', text: 'Quiz', onClick: function () { launchChapter('quiz', row); } }));
+          focusList.appendChild(item);
+        });
+        focus.appendChild(focusList);
       }
-      insightsData.slice(0, 4).forEach(function (item) {
-        var card = el('article', { className: 'stats-insight ' + item.tone });
-        card.appendChild(el('span', { className: 'stats-insight-icon', text: item.icon, 'aria-hidden': 'true' }));
-        card.appendChild(el('div', { className: 'stats-insight-copy' }, [el('strong', { html: inlineHtml(item.title) }), el('p', { html: inlineHtml(item.text) })]));
-        card.appendChild(el('button', { className: 'btn btn-ghost btn-xs', text: item.action, onClick: item.fn }));
-        insightGrid.appendChild(card);
-      });
-      if (!insightsData.length) insightGrid.appendChild(emptyPanel('Insights will appear as you study', 'Complete a few quizzes or card reviews to reveal meaningful patterns.'));
-      insights.appendChild(insightGrid); body.appendChild(insights);
+      body.appendChild(focus);
 
-      var trend = section('Performance', 'Performance over time', 'How your accuracy or retention is changing', 'stats-trend-section');
-      var trendSelect = el('select', { className: 'form-control stats-inline-select', 'aria-label': 'Performance trend metric' });
-      [['quiz', 'Quiz accuracy'], ['flashcards', 'Flashcard Next rate'], ['combined', 'Combined success']].forEach(function (option) { trendSelect.appendChild(el('option', { value: option[0], text: option[1] })); });
-      var trendHead = trend.querySelector('.stats-section-head');
-      trendHead.appendChild(trendSelect);
-      var trendMode = 'quiz';
-      var trendChart = el('div', { className: 'stats-chart-wrap' });
-      function updateTrend() {
-        var trendItems = trendMode === 'quiz' ? rangeAnswers.filter(function (a) { return a.mode !== 'exam'; }) : trendMode === 'flashcards' ? rangeReviews : rangeAnswers.concat(rangeReviews);
-        var trendPoints = makeBuckets(selectedDays, trendItems, function (item) { return trendMode === 'flashcards' ? item.outcome === 'next' : trendMode === 'combined' ? (item.outcome ? item.outcome === 'next' : !!item.correct) : !!item.correct; });
-        trendChart.innerHTML = '';
-        trendChart.appendChild(renderLineChart(trendPoints, certColor, trendMode === 'flashcards' ? 'Flashcard Next rate over time' : 'Accuracy over time'));
-      }
-      trendSelect.addEventListener('change', function () { trendMode = trendSelect.value; updateTrend(); });
-      updateTrend(); trend.appendChild(trendChart); body.appendChild(trend);
-
-      var coverageSection = section('Progress', 'Certification progress & coverage', 'Coverage is how much content you have explored', 'stats-coverage-section');
-      var coverageGrid = el('div', { className: 'stats-coverage-grid' });
-      var coverageVisual = el('div', { className: 'stats-coverage-visual' });
-      coverageVisual.appendChild(animatedRing(coverage, 'Coverage'));
-      coverageVisual.appendChild(el('p', { className: 'stats-visual-caption', text: questions.length ? 'Question coverage · ' + compactNumber(Object.keys(seenQuestions).length) + ' of ' + compactNumber(questions.length) : 'Study content to build coverage' }));
-      coverageGrid.appendChild(coverageVisual);
-      var coverageDetails = el('div', { className: 'stats-coverage-details' });
-      function coverageRow(label, done, total, tone) {
-        var row = el('div', { className: 'stats-coverage-row' });
-        var pct = total ? Math.round(done / total * 100) : null;
-        row.appendChild(el('div', { className: 'stats-coverage-meta' }, [el('span', { text: label }), el('strong', { text: total ? compactNumber(done) + ' / ' + compactNumber(total) : '—' })]));
-        var track = el('div', { className: 'stats-bar-track' });
-        track.appendChild(el('span', { className: 'stats-bar-fill', style: { width: '0%', backgroundColor: tone || certColor } }));
-        row.appendChild(track);
-        row.appendChild(el('span', { className: 'stats-coverage-percent', text: pct == null ? 'No data' : pct + '%' }));
-        var fill = track.firstChild;
-        if (pct != null) { if (App.core.motionEnabled()) requestAnimationFrame(function () { fill.style.width = pct + '%'; }); else fill.style.width = pct + '%'; }
-        coverageDetails.appendChild(row);
-      }
-      coverageRow('Questions explored', Object.keys(seenQuestions).length, questions.length, certColor);
-      coverageRow('Flashcards reviewed', Object.keys(reviewedCards).length, cards.length, 'var(--accent-cyan)');
-      coverageRow('Chapters completed', completedChapters, rows.length, 'var(--accent-amber)');
-      coverageDetails.appendChild(el('div', { className: 'stats-coverage-summary' }, [el('span', { text: inProgressChapters + ' chapters in progress' }), el('span', { text: Math.max(0, rows.length - completedChapters - inProgressChapters) + ' not started' })]));
-      coverageGrid.appendChild(coverageDetails); coverageSection.appendChild(coverageGrid); body.appendChild(coverageSection);
-
-      var chapterSection = section('Structure', 'Chapter performance', rows.length ? compactNumber(rows.length) + ' chapters · click a row for detail' : 'No chapter content loaded', 'stats-chapters-section');
+      var chapterSection = section('Structure', 'Chapter progress', rows.length ? compactNumber(rows.length) + ' chapters · click a row for detail' : 'No chapter content loaded');
       if (!rows.length) chapterSection.appendChild(emptyPanel('No chapters available', 'Add certification content and reload the app.'));
       else {
-        var chapterTable = el('div', { className: 'stats-chapter-table', role: 'table', 'aria-label': 'Chapter performance' });
+        var chapterTable = el('div', { className: 'stats-chapter-table', role: 'table', 'aria-label': 'Chapter progress' });
         var tableHead = el('div', { className: 'stats-chapter-head', role: 'row' });
-        ['Chapter', 'Coverage', 'Accuracy', 'Questions', 'Cards', 'Status'].forEach(function (label) { tableHead.appendChild(el('span', { role: 'columnheader', text: label })); });
+        ['Chapter', 'Coverage', 'Accuracy', 'Status'].forEach(function (label) { tableHead.appendChild(el('span', { role: 'columnheader', text: label })); });
         chapterTable.appendChild(tableHead);
         rows.forEach(function (row) {
           var details = el('details', { className: 'stats-chapter-details' });
@@ -3431,8 +3179,6 @@
           summary.appendChild(el('span', { className: 'stats-chapter-name' }, [el('b', { style: { color: certColor }, text: row.number }), el('span', { html: inlineHtml(row.title) })]));
           summary.appendChild(el('span', { className: 'stats-chapter-coverage' }, [el('i', { style: { width: row.coverage + '%', background: certColor } }), el('em', { text: row.coverage + '%' })]));
           summary.appendChild(el('span', { text: row.accuracy == null ? '—' : row.accuracy + '%' }));
-          summary.appendChild(el('span', { text: row.questions.length ? row.seenQuestions + ' / ' + row.questions.length : '—' }));
-          summary.appendChild(el('span', { text: row.cards.length ? row.reviewedCards + ' / ' + row.cards.length : '—' }));
           summary.appendChild(el('span', { className: 'stats-status ' + row.status.toLowerCase().replace(/\s/g, '-'), text: row.status }));
           details.appendChild(summary);
           var detail = el('div', { className: 'stats-chapter-detail' });
@@ -3448,85 +3194,18 @@
       }
       body.appendChild(chapterSection);
 
-      var areasSection = section('Priorities', 'Weak areas & strengths', 'Use the evidence to focus your next review', 'stats-areas-section');
-      var areasGrid = el('div', { className: 'stats-two-column' });
-      var weakPanel = el('div', { className: 'stats-subpanel' });
-      weakPanel.appendChild(el('h3', { text: 'Focus areas' }));
-      var weakAreas = App.store.flashcardWeakAreas({ days: selectedDays == null ? 3650 : selectedDays, cert: certId }).slice(0, 6);
-      if (!weakAreas.length) weakPanel.appendChild(emptyPanel('No weak card areas yet', 'Again marks and repeated difficulty will appear here as you review.'));
-      else weakAreas.forEach(function (area) {
-        var item = el('div', { className: 'stats-area-item' });
-        item.appendChild(el('div', { className: 'stats-area-copy' }, [el('strong', { text: area.tag }), el('small', { text: (area.chapter || 'Certification-wide') + ' · ' + compactNumber(area.attempts) + ' attempts · ' + compactNumber(area.agains) + ' Again' + (area.agains === 1 ? '' : 's') + ' · ' + area.daysSince + 'd ago' })]));
-        item.appendChild(el('span', { className: 'stats-area-score ' + (area.improving ? 'improving' : ''), text: area.ratio + '% Again' }));
-        item.appendChild(el('button', { className: 'btn btn-secondary btn-xs', text: 'Review', onClick: function () { sessionStorage.setItem('reviewapp.fcSetup', JSON.stringify({ cert: certId, chapter: chapterKeyFor('flashcards', area.chapter) || null })); App.core.navigate('#/flashcards'); } }));
-        weakPanel.appendChild(item);
-      });
-      areasGrid.appendChild(weakPanel);
-      var tagMap = {};
-      regularAnswers.forEach(function (a) { (a.tags || []).forEach(function (tag) { if (!tagMap[tag]) tagMap[tag] = { total: 0, correct: 0 }; tagMap[tag].total++; if (a.correct) tagMap[tag].correct++; }); });
-      var tagList = Object.keys(tagMap).map(function (tag) { return { tag: tag, total: tagMap[tag].total, accuracy: percent(tagMap[tag].correct, tagMap[tag].total) }; }).filter(function (x) { return x.total >= 2 && x.accuracy != null; });
-      var strongPanel = el('div', { className: 'stats-subpanel' });
-      strongPanel.appendChild(el('h3', { text: 'Strong areas' }));
-      tagList.sort(function (a, b) { return b.accuracy - a.accuracy; });
-      var strengths = tagList.slice(0, 6);
-      if (!strengths.length) strongPanel.appendChild(emptyPanel('Strengths will appear here', 'Answer tagged questions to reveal your strongest topics.'));
-      else strengths.forEach(function (area) {
-        strongPanel.appendChild(el('div', { className: 'stats-area-item strength' }, [el('div', { className: 'stats-area-copy' }, [el('strong', { text: area.tag }), el('small', { text: compactNumber(area.total) + ' attempts' })]), el('span', { className: 'stats-area-score', text: area.accuracy + '%' })]));
-      });
-      areasGrid.appendChild(strongPanel); areasSection.appendChild(areasGrid); body.appendChild(areasSection);
-
-      var quizSection = section('Quiz analytics', 'Quiz performance', 'Question-level accuracy across the active certification', 'stats-quiz-section');
-      var quizAnswers = regularAnswers;
-      var quizGrid = el('div', { className: 'stats-deep-grid' });
-      var quizSummary = el('div', { className: 'stats-subpanel' });
-      quizSummary.appendChild(el('h3', { text: 'Answer distribution' }));
-      var quizTotal = quizAnswers.length, quizCorrect = quizAnswers.filter(function (a) { return a.correct; }).length;
-      quizSummary.appendChild(el('div', { className: 'stats-donut-layout' }, [renderDonut(quizCorrect, quizTotal, certColor, 'Correct'), el('div', { className: 'stats-legend' }, [el('div', {}, [el('span', { className: 'stats-legend-dot good' }), el('span', { text: 'Correct · ' + (quizTotal ? compactNumber(quizCorrect) + ' (' + Math.round(quizCorrect / quizTotal * 100) + '%)' : '—') })]), el('div', {}, [el('span', { className: 'stats-legend-dot bad' }), el('span', { text: 'Incorrect · ' + (quizTotal ? compactNumber(quizTotal - quizCorrect) + ' (' + Math.round((quizTotal - quizCorrect) / quizTotal * 100) + '%)' : '—') })])])]));
-      quizSummary.appendChild(el('div', { className: 'stats-mini-metrics' }, [metricTile('Quiz sessions', '—', 'Session IDs are not stored for quiz history'), metricTile('Average score', quizTotal ? accuracy(quizAnswers) + '%' : '—', quizTotal ? compactNumber(quizTotal) + ' answers' : 'No quiz history')]));
-      quizGrid.appendChild(quizSummary);
-      var modeMap = {};
-      quizAnswers.forEach(function (a) { var mode = (a.mode || 'random').replace(':skip', ''); if (!modeMap[mode]) modeMap[mode] = []; modeMap[mode].push(a); });
-      var modeLabels = { chapter: 'Chapter Focus', random: 'Random Mix', theme: 'Theme Attack', weak: 'Weak Spots', speed: 'Speed Run', practice: 'Practice' };
-      var modeItems = Object.keys(modeMap).map(function (mode) { return { label: modeLabels[mode] || mode, value: accuracy(modeMap[mode]) }; }).sort(function (a, b) { return (b.value || 0) - (a.value || 0); });
-      var modePanel = el('div', { className: 'stats-subpanel' }); modePanel.appendChild(el('h3', { text: 'Performance by mode' })); modePanel.appendChild(renderHorizontalBars(modeItems, certColor)); quizGrid.appendChild(modePanel);
-      quizSection.appendChild(quizGrid); body.appendChild(quizSection);
-
-      var flashSection = section('Flashcards analytics', 'Flashcard review performance', 'Again versus Next across your saved review history', 'stats-flash-section');
-      var flashGrid = el('div', { className: 'stats-deep-grid' });
-      var fcSummary = el('div', { className: 'stats-subpanel' }); fcSummary.appendChild(el('h3', { text: 'Review effort' }));
-      var nextCount = allReviews.filter(function (r) { return r.outcome === 'next'; }).length;
-      var againCount = allReviews.filter(function (r) { return r.outcome === 'again'; }).length;
-      var uniqueCards = Object.keys(reviewedCards).length;
-      var retryCards = {}; allReviews.forEach(function (r) { if (r.outcome === 'again') retryCards[r.cardId] = true; });
-      var firstTry = allReviews.filter(function (r) { return r.outcome === 'next' && Number(r.attempt) === 1; }).length;
-      var due = App.store.cardsDueCount(certId);
-      var fcMetrics = el('div', { className: 'stats-mini-metrics stats-mini-metrics-4' });
-      [[allReviews.length, 'Review events'], [uniqueCards, 'Unique cards'], [againCount, 'Again marks'], [uniqueCards ? Math.round(allReviews.length / uniqueCards * 10) / 10 : null, 'Avg attempts']].forEach(function (m) { fcMetrics.appendChild(metricTile(m[1], m[0] == null ? '—' : m[0], '')); });
-      fcSummary.appendChild(fcMetrics);
-      fcSummary.appendChild(el('div', { className: 'stats-effort-list' }, [el('div', {}, [el('span', { text: 'First-try Next' }), el('strong', { text: uniqueCards ? Math.round(firstTry / uniqueCards * 100) + '%' : '—' })]), el('div', {}, [el('span', { text: 'Cards needing retry' }), el('strong', { text: uniqueCards ? Object.keys(retryCards).length : '—' })]), el('div', {}, [el('span', { text: 'Currently due' }), el('strong', { text: due })])]));
-      flashGrid.appendChild(fcSummary);
-      var fcTrend = el('div', { className: 'stats-subpanel' }); fcTrend.appendChild(el('h3', { text: 'Next rate over time' })); fcTrend.appendChild(renderOutcomeTrend(rangeReviews, selectedDays)); flashGrid.appendChild(fcTrend);
-      flashSection.appendChild(flashGrid);
-      var fcFooter = el('div', { className: 'stats-section-footer' }, [el('span', { className: 'text-muted', text: compactNumber(nextCount) + ' Next · ' + compactNumber(againCount) + ' Again · ' + (allReviews.length ? Math.round(againCount / allReviews.length * 100) : 0) + '% Again rate' }), el('button', { className: 'btn btn-secondary btn-sm', text: 'Open Flashcards', onClick: function () { App.core.navigate('#/flashcards'); } })]);
-      flashSection.appendChild(fcFooter); body.appendChild(flashSection);
-
-      var examSection = section('Exam Simulation', 'Exam performance', exams.length ? compactNumber(exams.length) + ' recorded simulations' : 'No simulations recorded yet', 'stats-exam-section');
-      if (!exams.length) examSection.appendChild(emptyPanel('No exam history yet', 'Complete an Exam Simulation to see score trend, pass rate, and readiness.'));
+      var examSection = section('Exam Simulation', 'Exam readiness', exams.length ? compactNumber(exams.length) + ' recorded simulations' : 'No simulations recorded yet', 'stats-exam-section');
+      if (!exams.length) examSection.appendChild(emptyPanel('No exam history yet', 'Complete an Exam Simulation to see your readiness.'));
       else {
         var threshold = App.store.getPassThreshold(certId);
         var avgScore = Math.round(exams.reduce(function (sum, e) { return sum + (e.score || 0); }, 0) / exams.length);
         var bestScore = Math.max.apply(null, exams.map(function (e) { return e.score || 0; }));
         var passed = exams.filter(function (e) { return e.passed; }).length;
-        var examMetrics = el('div', { className: 'stats-metric-grid stats-exam-metrics' });
+        var examMetrics = el('div', { className: 'stats-metric-grid cols-3' });
         examMetrics.appendChild(metricTile('Average score', avgScore + '%', 'Across ' + compactNumber(exams.length) + ' exams'));
         examMetrics.appendChild(metricTile('Best score', bestScore + '%', 'Personal best'));
         examMetrics.appendChild(metricTile('Pass rate', Math.round(passed / exams.length * 100) + '%', compactNumber(passed) + ' of ' + compactNumber(exams.length) + ' passed'));
-        examMetrics.appendChild(metricTile('Pass threshold', threshold + '%', 'From Settings'));
         examSection.appendChild(examMetrics);
-        var examChart = el('div', { className: 'stats-exam-chart' });
-        var examPoints = exams.slice().reverse().map(function (e, i) { return { value: e.score, total: e.total, label: 'Exam ' + (i + 1) }; });
-        examChart.appendChild(renderLineChart(examPoints, certColor, 'Exam score trend'));
-        examSection.appendChild(examChart);
         var readiness = avgScore >= threshold && passed >= Math.min(3, exams.length) ? 'Strong' : avgScore >= threshold ? 'On track' : 'Not ready yet';
         examSection.appendChild(el('div', { className: 'stats-readiness ' + readiness.toLowerCase().replace(/\s/g, '-'), }, [el('strong', { text: 'Exam readiness · ' + readiness }), el('span', { text: compactNumber(passed) + ' passing simulations · ' + avgScore + '% average against a ' + threshold + '% threshold' })]));
         var readinessTrack = el('div', { className: 'stats-readiness-track', 'aria-label': 'Average score vs pass threshold' });
@@ -3538,70 +3217,7 @@
       }
       body.appendChild(examSection);
 
-      var consistency = section('Consistency', 'Study activity & consistency', selectedDays == null ? 'All recorded activity' : 'Last ' + selectedDays + ' days', 'stats-consistency-section');
-      var events = activityEvents().filter(function (event) { return !selectedDays || inRange(event.ts, selectedDays); });
-      var activityGrid = el('div', { className: 'stats-activity-layout' });
-      var heat = el('div', { className: 'stats-heatmap-wrap' });
-      heat.appendChild(el('div', { className: 'stats-heatmap-legend' }, [el('span', { text: 'Less' }), el('i', { className: 'level-0' }), el('i', { className: 'level-1' }), el('i', { className: 'level-2' }), el('i', { className: 'level-3' }), el('i', { className: 'level-4' }), el('span', { text: 'More' })]));
-      var heatDays = selectedDays == null ? 84 : selectedDays;
-      var heatEnd = dayStart(Date.now());
-      var rawHeatStart = heatEnd - (heatDays - 1) * 86400000;
-      // Align the first column to Sunday, like GitHub, so month labels sit over
-      // consistent week columns instead of drifting with the selected range.
-      var leadingDays = new Date(rawHeatStart).getDay();
-      var heatStart = rawHeatStart - leadingDays * 86400000;
-      var heatCellCount = Math.ceil((heatDays + leadingDays) / 7) * 7;
-      var heatWeeks = heatCellCount / 7;
-      var heatShell = el('div', { className: 'stats-heatmap-shell' });
-      var monthLabels = el('div', { className: 'stats-heatmap-months', 'aria-hidden': 'true' });
-      monthLabels.style.gridTemplateColumns = 'repeat(' + heatWeeks + ', 0.75rem)';
-      var seenMonths = {};
-      for (var wi = 0; wi < heatWeeks; wi++) {
-        var weekStart = heatStart + wi * 7 * 86400000;
-        var labelDate = null;
-        for (var wd = 0; wd < 7; wd++) {
-          var monthDate = new Date(weekStart + wd * 86400000);
-          if (monthDate.getDate() === 1) { labelDate = monthDate; break; }
-        }
-        if (wi === 0 && !labelDate) labelDate = new Date(weekStart);
-        if (labelDate) {
-          var monthKey = labelDate.getFullYear() + '-' + labelDate.getMonth();
-          if (!seenMonths[monthKey]) {
-            seenMonths[monthKey] = true;
-            monthLabels.appendChild(el('span', { className: 'stats-heatmap-month', style: { gridColumn: String(wi + 1) }, text: labelDate.toLocaleDateString(undefined, { month: 'short' }) }));
-          }
-        }
-      }
-      heatShell.appendChild(monthLabels);
-      var heatmap = el('div', { className: 'stats-heatmap', role: 'img', 'aria-label': 'Study activity heatmap' });
-      var byDay = {}; events.forEach(function (event) { var key = dayStart(event.ts); byDay[key] = (byDay[key] || 0) + 1; });
-      var maxActivity = Math.max.apply(null, Object.keys(byDay).map(function (key) { return byDay[key]; }).concat([1]));
-      for (var hi = 0; hi < heatCellCount; hi++) {
-        var hts = heatStart + hi * 86400000;
-        var padded = hts < rawHeatStart || hts > heatEnd;
-        var count = padded ? 0 : (byDay[hts] || 0);
-        var level = count ? Math.min(4, Math.ceil(count / maxActivity * 4)) : 0;
-        var cell = el('span', { className: 'stats-heat-cell level-' + level + (padded ? ' is-padding' : '') });
-        if (padded) {
-          cell.setAttribute('aria-hidden', 'true');
-        } else {
-          cell.setAttribute('title', utils.formatDate(hts) + ' · ' + compactNumber(count) + ' activities');
-          cell.setAttribute('aria-label', utils.formatDate(hts) + ': ' + compactNumber(count) + ' activities');
-          cell.setAttribute('tabindex', '0');
-        }
-        if (App.core.motionEnabled()) cell.style.animationDelay = Math.min(hi, 64) * 6 + 'ms';
-        heatmap.appendChild(cell);
-      }
-      heatShell.appendChild(heatmap);
-      heat.appendChild(heatShell); activityGrid.appendChild(heat);
-      var consistencyMetrics = el('div', { className: 'stats-consistency-metrics' });
-      consistencyMetrics.appendChild(metricTile('Current streak', streak.current ? streak.current + ' days' : '—', streak.current ? 'Active now' : 'Study today to start'));
-      consistencyMetrics.appendChild(metricTile('Longest streak', streak.longest ? streak.longest + ' days' : '—', streak.longest ? 'All-time best' : 'No streak yet'));
-      consistencyMetrics.appendChild(metricTile('Activity events', events.length ? events.length : '—', selectedDays == null ? 'All time' : 'Selected period'));
-      consistencyMetrics.appendChild(metricTile('Active days', events.length ? Object.keys(events.reduce(function (map, event) { map[dayStart(event.ts)] = true; return map; }, {})).length : '—', 'Days with study activity'));
-      activityGrid.appendChild(consistencyMetrics); consistency.appendChild(activityGrid); body.appendChild(consistency);
-
-      var exportSection = section('Data', 'Export analytics', 'Take a snapshot of this certification\'s progress', 'stats-export-section');
+      var exportSection = section('Data', 'Export analytics', 'Take a snapshot of this certification\u2019s progress');
       var exportRow = el('div', { className: 'stats-export-row' });
       exportRow.appendChild(el('button', { className: 'btn btn-secondary btn-sm', text: 'CSV answer log', onClick: function () { utils.downloadBlob(new Blob([App.store.exportAnswersCSV(certId)], { type: 'text/csv' }), 'reviewapp-' + certId + '-answers.csv'); } }));
       exportRow.appendChild(el('button', { className: 'btn btn-secondary btn-sm', text: 'JSON full backup', onClick: function () { utils.downloadBlob(new Blob([JSON.stringify(App.store.exportFullBackup(), null, 2)], { type: 'application/json' }), 'reviewapp-backup.json'); } }));
@@ -3614,7 +3230,6 @@
     rangeSelect.addEventListener('change', function () { selectedDays = rangeSelect.value === 'all' ? null : Number(rangeSelect.value); updateRangeLabel(); renderBody(); });
     renderBody();
   }
-
   function viewNotes(root, parsed) {
     var noteId = parsed.params[0] ? decodeURIComponent(parsed.params[0]) : null;
     if (noteId) {
@@ -5463,7 +5078,7 @@
     var about = el('div', { className: 'panel settings-card' });
     about.appendChild(el('div', { className: 'about-head' }, [
       el('div', { className: 'label-upper', text: 'About' }),
-      el('span', { className: 'chip chip-green mono', text: 'v1.8.0' })
+      el('span', { className: 'chip chip-green mono', text: 'v1.9.0' })
     ]));
     about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
