@@ -18,6 +18,7 @@ data is kept privately in the browser's IndexedDB database.
 - [Screenshots](#screenshots)
 - [Quick start](#quick-start)
 - [Main features](#main-features)
+- [Study content](#study-content)
 - [Content formatting](#content-formatting)
 - [How it works](#how-it-works)
 - [Adding certifications & study content](#adding-certifications--study-content)
@@ -65,7 +66,7 @@ All progress lives in the browser's local IndexedDB database. Existing ReviewApp
 ## Main features
 
 - **Dashboard** — certification-scoped stats, recommendations, 14-day activity, and an ordered **Next action** for each chapter: **Flashcards → Quiz**. It advances to the next chapter when the current chapter is complete and resumes active sessions when available.
-- **Quiz** — Chapter Focus, Random Mix, Theme Attack, Weak Spots, and Speed Run modes, with keyboard shortcuts (`1-5` to select options, Enter/Space to submit and advance). Each question shows its type (MCQ, multi-select, true/false, fill-in, matching) in a chip beside the prompt. Questions answered wrong are shown again at the end (practice-only, so they never double-count toward your score or stats), and feedback color-codes multi-select choices — green for correct picks, amber for missed answers, red for wrong ones.
+- **Quiz** — Chapter Focus, Random Mix, Theme Attack, Weak Spots, and Speed Run modes, with keyboard shortcuts (`1-5` to select options, Enter/Space to submit and advance). Each question shows its type (MCQ, multi-select, true/false, fill-in, matching) in a chip beside the prompt. In single-choice questions, clicking the selected correct answer again advances to the next question. Questions answered wrong are shown again at the end (practice-only, so they never double-count toward your score or stats), and feedback color-codes multi-select choices — green for correct picks, amber for missed answers, red for wrong ones.
 - **Exam Simulation** — timed exam with question palette, flag-for-review, pass threshold, and keyboard answer selection.
 - **Flashcards** — flip cards with Again / Next, Shuffle, a retry queue, and saved-session resume or cancel.
 - **Notes** — one complete note per chapter with all source sections inside it. Notes render Markdown tables and fenced code blocks natively. A floating **Back to top** button appears as you scroll down for quick navigation.
@@ -74,6 +75,20 @@ All progress lives in the browser's local IndexedDB database. Existing ReviewApp
 - **Permissions Practice** — a procedurally generated exercise engine (no question bank) built into the Permissions tool: mode conversions, symbolic `chmod` deltas, permission-matrix configuration, special bits, and file/directory scenarios. Includes difficulty levels, configurable exercise types, session stats, structured per-class feedback, and keyboard shortcuts (`1-4` to pick options, Enter to submit).
 - **Search** — global search across notes, flashcards, questions, ports, and commands. Press **`/`** anywhere to focus the search bar. Choosing a note result scrolls directly to the first matching text occurrence inside the chapter.
 - **Settings** — themes, text size, animations, exam threshold, and Backup & Data.
+
+## Study content
+
+Shipped study material (questions, flashcards, and one note per chapter) lives
+under `certifications/` and is registered in `certifications/_manifest.js`:
+
+- **CompTIA Network+** — Chapters 1–9: Introduction to Networking,
+  Infrastructure and Documentation, Addressing / Ports / DNS / Troubleshooting,
+  Protocols, Cabling, Wireless Networking, Network Architecture, Network
+  Segmentation, and Wide Area Network.
+- **CompTIA Linux+** — Chapters 1–4: Exploring Linux, Servers / Services /
+  Security, Files / Directories / Search, and Filtering / Redirecting / Editing.
+
+---
 
 ## Content formatting
 
