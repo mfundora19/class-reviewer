@@ -948,7 +948,7 @@
   }
 
   function quizModeLabel(mode) {
-    return { chapter: 'Chapter Focus', random: 'Random Mix', theme: 'Theme Attack', weak: 'Weak Spots', speed: 'Speed Run' }[mode] || mode;
+    return { chapter: 'Chapter Focus', multichapter: 'Multi-Chapter', random: 'Random Mix', theme: 'Theme Attack', weak: 'Weak Spots', speed: 'Speed Run' }[mode] || mode;
   }
 
   function quizQuestionTypeLabel(type) {
@@ -998,7 +998,7 @@
     var cert = App.content.getCert(certId);
     if (!cert) { root.appendChild(emptyState('No certification selected', 'Pick a certification from the top bar to start practicing.')); return; }
     root.appendChild(el('h1', { text: 'Quiz' }));
-    root.appendChild(el('p', { className: 'text-muted mb-3', text: 'Five focused practice modes inside ' + cert.name + '. Pick one and start.' }));
+    root.appendChild(el('p', { className: 'text-muted mb-3', text: 'Focused practice modes inside ' + cert.name + '. Pick one and start.' }));
     var activeSession = App.quiz.getQuizSession();
     if (activeSession && (!activeSession.cert || activeSession.cert === certId)) {
       var resumePanel = el('div', { className: 'quiz-resume-panel mb-3' });
@@ -1021,6 +1021,7 @@
     }
     var modes = [
       { id: 'chapter', name: 'Chapter focus', desc: 'All questions from one chapter' },
+      { id: 'multichapter', name: 'Multi-chapter', desc: 'Hand-picked chapters with a question budget you control' },
       { id: 'random', name: 'Random mix', desc: 'N random questions from this certification' },
       { id: 'theme', name: 'Theme attack', desc: 'Filter by one or more tags' },
       { id: 'weak', name: 'Weak spots', desc: 'Accuracy < 60% or never seen' },
@@ -1032,18 +1033,131 @@
       var tab = el('button', {
         className: 'tool-tab' + (m.id === selectedMode ? ' active' : ''),
         text: m.name,
-        onClick: function () {
-          selectedMode = m.id;
-          modeRow.querySelectorAll('.tool-tab').forEach(function (t) { t.classList.remove('active'); });
-          tab.classList.add('active');
-          renderOptions();
-        }
+        onClick: function () { selectMode(m.id); }
       });
       modeRow.appendChild(tab);
     });
+    // Switches the active mode tab and re-renders the options panel. Used
+    // by the tabs and by the Multi-Chapter validation's Chapter Focus link.
+    function selectMode(id) {
+      selectedMode = id;
+      var tabs = modeRow.querySelectorAll('.tool-tab');
+      modes.forEach(function (m, i) {
+        if (tabs[i]) tabs[i].classList.toggle('active', m.id === id);
+      });
+      renderOptions();
+    }
     root.appendChild(modeRow);
     var optsPanel = el('div', { className: 'panel mb-3' });
     root.appendChild(optsPanel);
+    /* ── Multi-chapter setup state ──────────────────────────
+       The quantity mode persists while the setup page is open; chapters and
+       the amount are read from the live form controls, so rapid changes can
+       never desynchronize the summary from the inputs. */
+    var mcQtyMode = 'total';
+    function mcChapterNames() {
+      return Object.keys(App.content.getChapters(certId, 'questions')).sort();
+    }
+    function multiCounts() {
+      var chs = App.content.getChapters(certId, 'questions');
+      var counts = {};
+      mcChapterNames().forEach(function (ch) { counts[ch] = (chs[ch] || []).length; });
+      return counts;
+    }
+    function readMultiForm() {
+      var sel = [];
+      optsPanel.querySelectorAll('input[data-mc-chapter]:checked').forEach(function (cb) { sel.push(cb.value); });
+      var input = optsPanel.querySelector('#qz-mc-count');
+      return { chapters: sel, qtyMode: mcQtyMode, count: input ? (parseInt(input.value, 10) || 0) : 0 };
+    }
+    // Validates without generating anything. needsFocus is set when fewer
+    // than two chapters are selected, offering a switch to Chapter Focus.
+    function validateMultiForm(f) {
+      var errors = [];
+      var infos = [];
+      var needsFocus = false;
+      if (f.chapters.length < 2) {
+        errors.push('Multi-Chapter quizzes require at least two selected chapters. If you want to practice questions from just one chapter, try Chapter Focus instead.');
+        needsFocus = true;
+        return { ok: false, errors: errors, infos: infos, needsFocus: needsFocus };
+      }
+      if (!(f.count >= 1)) {
+        errors.push('Enter how many ' + (f.qtyMode === 'perChapter' ? 'questions you want from each chapter' : 'questions you want in total') + ' (at least 1).');
+        return { ok: false, errors: errors, infos: infos, needsFocus: needsFocus };
+      }
+      var counts = multiCounts();
+      var planned = App.quiz.planMultiChapter(counts, {
+        chapters: f.chapters,
+        qtyMode: f.qtyMode,
+        total: f.count,
+        perChapter: f.count
+      });
+      if (f.qtyMode === 'perChapter') {
+        planned.shortfalls.forEach(function (s) {
+          errors.push('"' + s.chapter + '" has only ' + s.available + ' question' + (s.available === 1 ? '' : 's') + ' available (requested ' + s.requested + '). Lower the per-chapter amount or deselect it.');
+        });
+      } else if (planned.shortfalls.length) {
+        errors.push('Only ' + planned.plannedTotal + ' questions are available across the selected chapters (requested ' + planned.requestedTotal + '). Lower the total or select more chapters.');
+      } else if (f.count < f.chapters.length) {
+        infos.push('Fewer questions than chapters: only ' + f.count + ' of the ' + f.chapters.length + ' selected chapters will contribute one question each.');
+      }
+      return { ok: !errors.length, errors: errors, infos: infos, needsFocus: needsFocus };
+    }
+    function refreshMultiSummary() {
+      var summary = optsPanel.querySelector('#qz-mc-summary');
+      var msg = optsPanel.querySelector('#qz-mc-msg');
+      if (!summary || !msg) return;
+      var f = readMultiForm();
+      var v = validateMultiForm(f);
+      if (v.ok) {
+        var planned = App.quiz.planMultiChapter(multiCounts(), {
+          chapters: f.chapters, qtyMode: f.qtyMode, total: f.count, perChapter: f.count
+        });
+        if (f.qtyMode === 'perChapter') {
+          summary.textContent = planned.plannedTotal + ' questions · ' + f.count + ' from each of ' + f.chapters.length + ' chapters.';
+        } else {
+          var parts = f.chapters.map(function (ch) { return planned.plan[ch]; });
+          summary.textContent = planned.plannedTotal + ' questions · split ' + parts.join(' + ') + ' across ' + f.chapters.length + ' chapters.';
+        }
+      } else if (f.chapters.length) {
+        summary.textContent = f.chapters.length + ' chapter' + (f.chapters.length === 1 ? '' : 's') + ' selected — pick at least one more.';
+      } else {
+        summary.textContent = 'No chapters selected.';
+      }
+      var input = optsPanel.querySelector('#qz-mc-count');
+      if (input) {
+        var counts = multiCounts();
+        var max = 0;
+        if (f.qtyMode === 'perChapter') {
+          f.chapters.forEach(function (ch) { max = Math.max(max, counts[ch] || 0); });
+        } else {
+          f.chapters.forEach(function (ch) { max += counts[ch] || 0; });
+        }
+        if (!f.chapters.length) max = App.content.getByCert('questions', certId).length;
+        input.setAttribute('max', String(Math.max(max, 1)));
+      }
+      msg.innerHTML = '';
+      v.errors.forEach(function (text) {
+        msg.appendChild(el('p', { style: { color: 'var(--error)', fontSize: '0.88rem' }, text: text }));
+      });
+      if (v.needsFocus) {
+        msg.appendChild(el('button', {
+          className: 'btn btn-secondary btn-sm', text: 'Go to Chapter Focus',
+          onClick: function () { selectMode('chapter'); }
+        }));
+      }
+      v.infos.forEach(function (text) {
+        msg.appendChild(el('p', { className: 'text-muted', style: { fontSize: '0.85rem' }, text: text }));
+      });
+    }
+    function refreshMultiQtyLabel() {
+      var label = optsPanel.querySelector('#qz-mc-count-label');
+      if (label) label.textContent = mcQtyMode === 'perChapter' ? 'Questions per chapter' : 'Total questions';
+    }
+    function setAllMultiChapters(on) {
+      optsPanel.querySelectorAll('input[data-mc-chapter]').forEach(function (cb) { cb.checked = on; });
+      refreshMultiSummary();
+    }
     function renderOptions() {
       optsPanel.innerHTML = '';
       var mode = modes.find(function (m) { return m.id === selectedMode; });
@@ -1055,6 +1169,70 @@
           chSel.appendChild(el('option', { value: ch, text: ch + ' (' + chs[ch].length + ')' }));
         });
         optsPanel.appendChild(el('div', { className: 'form-group' }, [el('label', { text: 'Chapter' }), chSel]));
+      } else if (selectedMode === 'multichapter') {
+        var mcNames = mcChapterNames();
+        var mcChs = App.content.getChapters(certId, 'questions');
+        if (!mcNames.length) {
+          optsPanel.appendChild(el('p', { className: 'text-muted', text: 'No chapters available yet — add question content and reload.' }));
+        } else {
+          var mcHead = el('div', { className: 'flex gap-sm mb-2', style: { alignItems: 'center', flexWrap: 'wrap' } });
+          mcHead.appendChild(el('label', { text: 'Chapters (select at least 2)' }));
+          var mcBulk = el('span', { className: 'flex gap-sm', style: { marginLeft: 'auto' } });
+          mcBulk.appendChild(el('button', { className: 'btn btn-secondary btn-sm', text: 'Select All', onClick: function () { setAllMultiChapters(true); } }));
+          mcBulk.appendChild(el('button', { className: 'btn btn-secondary btn-sm', text: 'Deselect All', onClick: function () { setAllMultiChapters(false); } }));
+          mcHead.appendChild(mcBulk);
+          optsPanel.appendChild(mcHead);
+          var mcWrap = el('div', { className: 'flex gap-sm', style: { flexWrap: 'wrap' } });
+          mcNames.forEach(function (ch, idx) {
+            var lab = el('label', { className: 'chip chip-muted', style: { cursor: 'pointer' } });
+            var cb = el('input', { type: 'checkbox', value: ch, 'data-mc-chapter': '1', style: { marginRight: '4px' }, onChange: refreshMultiSummary });
+            if (idx === 0) cb.checked = true;
+            lab.appendChild(cb);
+            lab.appendChild(document.createTextNode(ch + ' (' + mcChs[ch].length + ')'));
+            mcWrap.appendChild(lab);
+          });
+          optsPanel.appendChild(el('div', { className: 'form-group' }, [mcWrap]));
+          var qtyToggle = el('div', { className: 'tools-tabs' });
+          var totalTab = el('button', {
+            className: 'tool-tab' + (mcQtyMode === 'total' ? ' active' : ''), text: 'Total questions',
+            title: 'Set the total size of the quiz, split evenly across chapters',
+            onClick: function () {
+              mcQtyMode = 'total';
+              totalTab.classList.add('active');
+              perTab.classList.remove('active');
+              refreshMultiQtyLabel();
+              refreshMultiSummary();
+            }
+          });
+          var perTab = el('button', {
+            className: 'tool-tab' + (mcQtyMode === 'perChapter' ? ' active' : ''), text: 'Per chapter',
+            title: 'Set how many questions to draw from each chapter',
+            onClick: function () {
+              mcQtyMode = 'perChapter';
+              perTab.classList.add('active');
+              totalTab.classList.remove('active');
+              refreshMultiQtyLabel();
+              refreshMultiSummary();
+            }
+          });
+          qtyToggle.appendChild(totalTab);
+          qtyToggle.appendChild(perTab);
+          optsPanel.appendChild(el('div', { className: 'form-group' }, [
+            el('label', { text: 'How many questions?' }),
+            qtyToggle
+          ]));
+          var mcCountLabel = el('label', { id: 'qz-mc-count-label', text: mcQtyMode === 'perChapter' ? 'Questions per chapter' : 'Total questions' });
+          var mcStepper = stepperField({ id: 'qz-mc-count', value: '10', min: '1' });
+          mcStepper.input.addEventListener('input', refreshMultiSummary);
+          mcStepper.input.addEventListener('change', refreshMultiSummary);
+          optsPanel.appendChild(el('div', { className: 'form-group' }, [mcCountLabel, mcStepper.el]));
+          optsPanel.appendChild(el('p', { className: 'text-muted mb-1', id: 'qz-mc-summary' }));
+          optsPanel.appendChild(el('div', { id: 'qz-mc-msg' }));
+          // Clamp the default amount to what the pre-selected chapter holds.
+          var firstAvail = (mcChs[mcNames[0]] || []).length;
+          if (firstAvail > 0 && firstAvail < 10) mcStepper.input.value = String(firstAvail);
+          refreshMultiSummary();
+        }
       } else if (selectedMode === 'random') {
         var available = App.content.getByCert('questions', certId).length;
         optsPanel.appendChild(el('div', { className: 'form-group' }, [
@@ -1095,6 +1273,18 @@
         } else if (selectedMode === 'theme') {
           opts.tags = [];
           optsPanel.querySelectorAll('input[type=checkbox]:checked').forEach(function (cb) { opts.tags.push(cb.value); });
+        } else if (selectedMode === 'multichapter') {
+          var mf = readMultiForm();
+          var mv = validateMultiForm(mf);
+          refreshMultiSummary();
+          if (!mv.ok) {
+            App.toast(mv.errors[0], 'error');
+            return;
+          }
+          opts.chapters = mf.chapters;
+          opts.qtyMode = mf.qtyMode;
+          if (mf.qtyMode === 'perChapter') opts.perChapter = mf.count;
+          else opts.total = mf.count;
         }
         var pool = App.quiz.buildPool(selectedMode, opts);
         var cfg = { mode: selectedMode, cert: certId, questions: pool, count: opts.count };
