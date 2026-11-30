@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.9.1 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.9.2 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -1205,6 +1205,8 @@
               mcQtyMode = 'total';
               totalTab.classList.add('active');
               perTab.classList.remove('active');
+              var cInput = optsPanel.querySelector('#qz-mc-count');
+              if (cInput) cInput.value = '100';
               refreshMultiQtyLabel();
               refreshMultiSummary();
             }
@@ -1216,6 +1218,8 @@
               mcQtyMode = 'perChapter';
               perTab.classList.add('active');
               totalTab.classList.remove('active');
+              var pInput = optsPanel.querySelector('#qz-mc-count');
+              if (pInput) pInput.value = '25';
               refreshMultiQtyLabel();
               refreshMultiSummary();
             }
@@ -1227,7 +1231,7 @@
             qtyToggle
           ]));
           var mcCountLabel = el('label', { id: 'qz-mc-count-label', text: mcQtyMode === 'perChapter' ? 'Questions per chapter' : 'Total questions' });
-          var mcStepper = stepperField({ id: 'qz-mc-count', value: '10', min: '1' });
+          var mcStepper = stepperField({ id: 'qz-mc-count', value: '100', min: '1' });
           mcStepper.input.addEventListener('input', refreshMultiSummary);
           mcStepper.input.addEventListener('change', refreshMultiSummary);
           optsPanel.appendChild(el('div', { className: 'form-group' }, [mcCountLabel, mcStepper.el]));
@@ -1235,7 +1239,7 @@
           optsPanel.appendChild(el('div', { id: 'qz-mc-msg' }));
           // Clamp the default amount to what the pre-selected chapter holds.
           var firstAvail = (mcChs[mcNames[0]] || []).length;
-          if (firstAvail > 0 && firstAvail < 10) mcStepper.input.value = String(firstAvail);
+          if (firstAvail > 0 && firstAvail < 100) mcStepper.input.value = String(firstAvail);
           refreshMultiSummary();
         }
       } else if (selectedMode === 'random') {
@@ -5094,7 +5098,7 @@
     var about = el('div', { className: 'panel settings-card' });
     about.appendChild(el('div', { className: 'about-head' }, [
       el('div', { className: 'label-upper', text: 'About' }),
-      el('span', { className: 'chip chip-green mono', text: 'v1.9.1' })
+      el('span', { className: 'chip chip-green mono', text: 'v1.9.2' })
     ]));
     about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
