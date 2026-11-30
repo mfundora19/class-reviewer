@@ -86,7 +86,7 @@ custom quiz from any combination of chapters in the active certification:
   available question count. One chapter is pre-selected so the interface is
   visible immediately; **Select All** / **Deselect All** adjust the set.
   At least **two** chapters are required — with fewer selected, the setup
-  explains why and offers a **Go to Chapter Focus** shortcut for
+  explains why and offers a **Use Chapter Focus instead** shortcut for
   single-chapter practice.
 - **Total questions** — one budget split as evenly as possible across the
   selected chapters, so any two chapters differ by at most one question

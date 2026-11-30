@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.9.0 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.9.1 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -1077,7 +1077,7 @@
       var infos = [];
       var needsFocus = false;
       if (f.chapters.length < 2) {
-        errors.push('Multi-Chapter quizzes require at least two selected chapters. If you want to practice questions from just one chapter, try Chapter Focus instead.');
+        errors.push('Select at least 2 chapters to mix.');
         needsFocus = true;
         return { ok: false, errors: errors, infos: infos, needsFocus: needsFocus };
       }
@@ -1137,15 +1137,20 @@
         input.setAttribute('max', String(Math.max(max, 1)));
       }
       msg.innerHTML = '';
-      v.errors.forEach(function (text) {
-        msg.appendChild(el('p', { style: { color: 'var(--error)', fontSize: '0.88rem' }, text: text }));
-      });
       if (v.needsFocus) {
-        msg.appendChild(el('button', {
-          className: 'btn btn-secondary btn-sm', text: 'Go to Chapter Focus',
+        var hint = el('div', { className: 'mc-hint' });
+        hint.appendChild(el('span', { className: 'mc-hint-dot', 'aria-hidden': 'true' }));
+        hint.appendChild(el('span', { text: 'Select at least 2 chapters to mix.' }));
+        hint.appendChild(el('button', {
+          className: 'mc-link', text: 'Use Chapter Focus instead',
           onClick: function () { selectMode('chapter'); }
         }));
+        msg.appendChild(hint);
       }
+      v.errors.forEach(function (text) {
+        if (v.needsFocus) return;
+        msg.appendChild(el('p', { style: { color: 'var(--error)', fontSize: '0.88rem' }, text: text }));
+      });
       v.infos.forEach(function (text) {
         msg.appendChild(el('p', { className: 'text-muted', style: { fontSize: '0.85rem' }, text: text }));
       });
@@ -1182,13 +1187,13 @@
           mcBulk.appendChild(el('button', { className: 'btn btn-secondary btn-sm', text: 'Deselect All', onClick: function () { setAllMultiChapters(false); } }));
           mcHead.appendChild(mcBulk);
           optsPanel.appendChild(mcHead);
-          var mcWrap = el('div', { className: 'flex gap-sm', style: { flexWrap: 'wrap' } });
+          var mcWrap = el('div', { className: 'flex gap-sm mc-chapters', style: { flexWrap: 'wrap' } });
           mcNames.forEach(function (ch, idx) {
-            var lab = el('label', { className: 'chip chip-muted', style: { cursor: 'pointer' } });
+            var lab = el('label', { className: 'chip chip-muted', style: { cursor: 'pointer' }, title: ch });
             var cb = el('input', { type: 'checkbox', value: ch, 'data-mc-chapter': '1', style: { marginRight: '4px' }, onChange: refreshMultiSummary });
             if (idx === 0) cb.checked = true;
             lab.appendChild(cb);
-            lab.appendChild(document.createTextNode(ch + ' (' + mcChs[ch].length + ')'));
+            lab.appendChild(document.createTextNode(String(ch).replace(/^Chapter\s+/i, '')));
             mcWrap.appendChild(lab);
           });
           optsPanel.appendChild(el('div', { className: 'form-group' }, [mcWrap]));
@@ -1217,7 +1222,7 @@
           });
           qtyToggle.appendChild(totalTab);
           qtyToggle.appendChild(perTab);
-          optsPanel.appendChild(el('div', { className: 'form-group' }, [
+          optsPanel.appendChild(el('div', { className: 'form-group mc-qty-block' }, [
             el('label', { text: 'How many questions?' }),
             qtyToggle
           ]));
@@ -5089,7 +5094,7 @@
     var about = el('div', { className: 'panel settings-card' });
     about.appendChild(el('div', { className: 'about-head' }, [
       el('div', { className: 'label-upper', text: 'About' }),
-      el('span', { className: 'chip chip-green mono', text: 'v1.9.0' })
+      el('span', { className: 'chip chip-green mono', text: 'v1.9.1' })
     ]));
     about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
