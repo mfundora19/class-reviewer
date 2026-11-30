@@ -2170,6 +2170,10 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .mc-link:hover { filter: brightness(1.12); }
 .mc-chapters { margin-bottom: 0.25rem; }
 .mc-qty-block { margin-top: 1.25rem; }
+.tag-picker { display: flex; flex-direction: column; gap: 0.5rem; }
+.tag-picker-search { max-width: 280px; }
+.tag-picker-list { display: flex; flex-wrap: wrap; gap: 0.5rem; max-height: 240px; overflow-y: auto; padding: 0.6rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-raised); }
+.tag-picker-count { font-size: 0.85rem; margin-top: 0.25rem; margin-bottom: 0; }
 .tool-panel { display: none; }
 .tool-panel.active { display: block; animation: rise-in var(--motion-normal) var(--ease); }
 

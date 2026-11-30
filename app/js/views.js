@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.9.2 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.9.3 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -1246,20 +1246,49 @@
         var available = App.content.getByCert('questions', certId).length;
         optsPanel.appendChild(el('div', { className: 'form-group' }, [
           el('label', { text: 'Question count (max ' + available + ')' }),
-          stepperField({ id: 'qz-count', value: String(Math.min(10, available || 10)), min: '1', max: String(available || 10) }).el
+          stepperField({ id: 'qz-count', value: String(Math.min(100, available || 100)), min: '1', max: String(available || 100) }).el
         ]));
       } else if (selectedMode === 'theme') {
-        var tags = App.content.getTags('questions', certId);
-        var tagWrap = el('div', { className: 'flex gap-sm', style: { flexWrap: 'wrap' } });
+        var themeQs = App.content.getByCert('questions', certId);
+        var themeFreq = {};
+        themeQs.forEach(function (q) {
+          (q.tags || []).forEach(function (t) {
+            if (t && t !== certId) themeFreq[t] = (themeFreq[t] || 0) + 1;
+          });
+        });
+        var tags = Object.keys(themeFreq).filter(function (t) { return themeFreq[t] >= 5; }).sort();
+        if (!tags.length) tags = App.content.getTags('questions', certId).filter(function (t) { return t !== certId; });
+        var tagSearch = el('input', { className: 'form-control tag-picker-search', type: 'search', placeholder: 'Search topics...', 'aria-label': 'Search topics' });
+        var tagWrap = el('div', { className: 'tag-picker-list' });
+        var tagEmpty = el('span', { className: 'text-muted', text: 'No topics match.', style: { display: 'none' } });
+        var tagCount = el('p', { className: 'text-muted tag-picker-count' });
+        function refreshTagCount() {
+          var n = tagWrap.querySelectorAll('input[type=checkbox]:checked').length;
+          tagCount.textContent = n ? n + ' selected' : tags.length + ' topics — pick at least one.';
+        }
         tags.forEach(function (t) {
-          var lab = el('label', { className: 'chip chip-muted', style: { cursor: 'pointer' } });
-          var cb = el('input', { type: 'checkbox', value: t, style: { marginRight: '4px' } });
+          var lab = el('label', { className: 'chip chip-muted', style: { cursor: 'pointer' }, title: themeFreq[t] ? themeFreq[t] + ' questions' : t });
+          var cb = el('input', { type: 'checkbox', value: t, style: { marginRight: '4px' }, onChange: refreshTagCount });
           lab.appendChild(cb);
-          lab.appendChild(document.createTextNode(t));
+          lab.appendChild(document.createTextNode(t + (themeFreq[t] ? ' (' + themeFreq[t] + ')' : '')));
           tagWrap.appendChild(lab);
         });
+        tagWrap.appendChild(tagEmpty);
+        tagSearch.addEventListener('input', function () {
+          var q = (tagSearch.value || '').toLowerCase();
+          var shown = 0;
+          Array.prototype.forEach.call(tagWrap.childNodes, function (lab) {
+            if (lab === tagEmpty) return;
+            var hit = !q || (lab.textContent || '').toLowerCase().indexOf(q) !== -1;
+            lab.style.display = hit ? '' : 'none';
+            if (hit) shown++;
+          });
+          tagEmpty.style.display = shown ? 'none' : '';
+        });
+        refreshTagCount();
         optsPanel.appendChild(el('div', { className: 'form-group' }, [
-          el('label', { text: 'Tags' }), tagWrap.childNodes.length ? tagWrap : el('span', { className: 'text-muted', text: 'No tags found' })
+          el('label', { text: 'Topics (' + tags.length + ')' }),
+          tagWrap.childNodes.length > 1 ? el('div', { className: 'tag-picker' }, [tagSearch, tagWrap, tagCount]) : el('span', { className: 'text-muted', text: 'No tags found' })
         ]));
       } else if (selectedMode === 'speed') {
         optsPanel.appendChild(el('p', { text: '10 random questions from ' + cert.name + '. 20 seconds each. Streak counter on correct answers.' }));
@@ -1278,7 +1307,7 @@
         if (selectedMode === 'chapter') {
           opts.chapter = ($('#qz-chapter') || {}).value;
         } else if (selectedMode === 'random') {
-          opts.count = parseInt(($('#qz-count') || {}).value, 10) || 10;
+          opts.count = parseInt(($('#qz-count') || {}).value, 10) || 100;
         } else if (selectedMode === 'theme') {
           opts.tags = [];
           optsPanel.querySelectorAll('input[type=checkbox]:checked').forEach(function (cb) { opts.tags.push(cb.value); });
@@ -5098,7 +5127,7 @@
     var about = el('div', { className: 'panel settings-card' });
     about.appendChild(el('div', { className: 'about-head' }, [
       el('div', { className: 'label-upper', text: 'About' }),
-      el('span', { className: 'chip chip-green mono', text: 'v1.9.2' })
+      el('span', { className: 'chip chip-green mono', text: 'v1.9.3' })
     ]));
     about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
