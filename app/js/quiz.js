@@ -667,6 +667,91 @@
     return result;
   }
 
+  /* ── Multi-chapter quiz generation ─────────────────────── */
+  // Plans how many questions to draw from each selected chapter without
+  // touching the question bank. Pure apart from the fairness shuffle, so the
+  // setup screen can preview and validate a configuration before generating.
+  //
+  // counts: { chapterName: availableQuestionCount }
+  // opts: { chapters: [names], qtyMode: 'total'|'perChapter', total: N, perChapter: N }
+  // Returns { plan: { chapter: take }, shortfalls: [{ chapter, requested,
+  // available }], plannedTotal, requestedTotal }. A null chapter in a
+  // shortfall means the total could not be filled from all selected chapters.
+  function planMultiChapter(counts, opts) {
+    opts = opts || {};
+    counts = counts || {};
+    var chapters = [];
+    (opts.chapters || []).forEach(function (ch) {
+      if (chapters.indexOf(ch) === -1) chapters.push(ch);
+    });
+    var plan = {};
+    var shortfalls = [];
+    var requestedTotal = 0;
+    if (opts.qtyMode === 'perChapter') {
+      var per = Math.max(1, parseInt(opts.perChapter, 10) || 0);
+      chapters.forEach(function (ch) {
+        var available = counts[ch] || 0;
+        plan[ch] = Math.min(per, available);
+        requestedTotal += per;
+        if (available < per) shortfalls.push({ chapter: ch, requested: per, available: available });
+      });
+    } else {
+      var total = Math.max(1, parseInt(opts.total, 10) || 0);
+      requestedTotal = total;
+      // Shuffle the chapter order first so remainder extras land on random
+      // chapters while the split itself stays as even as possible (any two
+      // chapters differ by at most one question).
+      var order = utils.shuffle(chapters.slice());
+      if (total >= order.length) {
+        var base = order.length ? Math.floor(total / order.length) : 0;
+        var rem = order.length ? total % order.length : 0;
+        order.forEach(function (ch, i) {
+          plan[ch] = base + (i < rem ? 1 : 0);
+        });
+        // Cap at availability and redistribute the capped remainder to
+        // chapters that still have room.
+        var leftover = 0;
+        order.forEach(function (ch) {
+          var available = counts[ch] || 0;
+          if (plan[ch] > available) { leftover += plan[ch] - available; plan[ch] = available; }
+        });
+        var guard = 0;
+        while (leftover > 0 && guard++ < 10000) {
+          var placed = false;
+          for (var i = 0; i < order.length && leftover > 0; i++) {
+            var ch = order[i];
+            if (plan[ch] < (counts[ch] || 0)) { plan[ch]++; leftover--; placed = true; }
+          }
+          if (!placed) break;
+        }
+        if (leftover > 0) shortfalls.push({ chapter: null, requested: total, available: total - leftover });
+      } else if (order.length) {
+        // Fewer questions than chapters: one question from a random subset.
+        order.slice(0, total).forEach(function (ch) {
+          plan[ch] = Math.min(1, counts[ch] || 0);
+        });
+        order.slice(total).forEach(function (ch) { plan[ch] = 0; });
+      }
+    }
+    var plannedTotal = 0;
+    Object.keys(plan).forEach(function (ch) { plannedTotal += plan[ch]; });
+    return { plan: plan, shortfalls: shortfalls, plannedTotal: plannedTotal, requestedTotal: requestedTotal };
+  }
+
+  // Draws the planned number of random questions from each chapter's pool.
+  // Never duplicates: each chapter contributes at most its available pool.
+  // Final cross-chapter ordering is left to startQuiz's question ordering.
+  function selectMultiChapterQuestions(byChapter, plan) {
+    var picked = [];
+    Object.keys(plan || {}).forEach(function (ch) {
+      var take = plan[ch] || 0;
+      if (take <= 0) return;
+      var pool = utils.shuffle((byChapter[ch] || []).slice());
+      picked = picked.concat(pool.slice(0, take));
+    });
+    return picked;
+  }
+
   /* ── Build question pool by mode ────────────────────────── */
   // Every mode operates inside the active certification (opts.cert). The
   // historical multi-cert 'random' picker is retired: pools are scoped first.
@@ -700,6 +785,28 @@
     }
     if (mode === 'speed') {
       return utils.shuffle(all).slice(0, 10);
+    }
+    if (mode === 'multichapter') {
+      var wanted = {};
+      var wantedOrder = [];
+      (opts.chapters || []).forEach(function (ch) {
+        if (!wanted[ch]) { wanted[ch] = true; wantedOrder.push(ch); }
+      });
+      var byChapter = {};
+      all.forEach(function (q) {
+        if (!wanted[q._chapter]) return;
+        if (!byChapter[q._chapter]) byChapter[q._chapter] = [];
+        byChapter[q._chapter].push(q);
+      });
+      var availCounts = {};
+      wantedOrder.forEach(function (ch) { availCounts[ch] = (byChapter[ch] || []).length; });
+      var planned = planMultiChapter(availCounts, {
+        chapters: wantedOrder,
+        qtyMode: opts.qtyMode,
+        total: opts.total,
+        perChapter: opts.perChapter
+      });
+      return selectMultiChapterQuestions(byChapter, planned.plan);
     }
     return all;
   }
@@ -1297,6 +1404,8 @@
     exitReview: exitReview,
     endQuiz: endQuiz,
     buildPool: buildPool,
+    planMultiChapter: planMultiChapter,
+    selectMultiChapterQuestions: selectMultiChapterQuestions,
     randomizeQuestionOrder: randomizeQuestionOrder,
     prepareQuestion: prepareQuestion,
     isValidMcqAnswer: isValidMcqAnswer,
