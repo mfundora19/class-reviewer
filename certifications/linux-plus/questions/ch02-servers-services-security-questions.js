@@ -142,7 +142,7 @@ window.ReviewApp.content.register({
         "161 – SNMP"
       ],
       answer: 3,
-      explain: "Port 2049 is used by NFS, not SMB. SMB uses ports 137-139. The other three pairings are correct per the notes.",
+      explain: "Port 2049 is used by NFS, not SMB. SMB uses ports 137-139. The other four pairings are correct per the notes.",
       tags: ["ports", "nfs", "smb"]
     },
     {
