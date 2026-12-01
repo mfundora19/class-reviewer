@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.9.3 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.9.4 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -3304,24 +3304,55 @@
     root.appendChild(el('p', { className: 'text-muted mb-3', text: 'Notes for ' + cert.name + ' — one complete note per chapter.' }));
     if (!bundled.length) root.appendChild(el('p', { className: 'text-muted mb-3', text: 'No bundled notes loaded for this certification.' }));
     else {
-      var controls = el('div', { className: 'panel mb-3' });
-      var chapterSel = el('select', { className: 'form-control', id: 'note-chapter' });
-      controls.appendChild(el('div', { className: 'form-group' }, [el('label', { for: 'note-chapter', text: 'Chapter' }), chapterSel]));
-      root.appendChild(controls);
+      var notesChapters = App.content.getChapters(certId, 'notes');
+      var chapterKeys = Object.keys(notesChapters);
+      chapterKeys.sort(function (a, b) {
+        var na = noteChapterNumber(a);
+        var nb = noteChapterNumber(b);
+        if (na != null && nb != null) return na - nb;
+        if (na != null) return -1;
+        if (nb != null) return 1;
+        return a.localeCompare(b);
+      });
+      var selectedChapter = '';
+      var chapterGrid = el('div', { className: 'notes-chapter-grid mb-3', role: 'group', 'aria-label': 'Filter notes by chapter' });
+      root.appendChild(chapterGrid);
       var bundledList = el('div');
       root.appendChild(bundledList);
-      function fillChapters() {
-        chapterSel.innerHTML = '';
-        chapterSel.appendChild(el('option', { value: '', text: 'All chapters' }));
-        var chapters = App.content.getChapters(certId, 'notes');
-        Object.keys(chapters).sort().forEach(function (chapter) {
-          chapterSel.appendChild(el('option', { value: chapter, text: chapter + ' (' + chapters[chapter].length + ')' }));
+      // Chapter labels read "Chapter N: Name" but the grid shows "CHN: Name".
+      function noteChapterNumber(chapter) {
+        var m = String(chapter || '').match(/chapter\s*(\d+)/i);
+        if (m) return parseInt(m[1], 10);
+        return App.content.chapterNumber ? App.content.chapterNumber(chapter) : null;
+      }
+      function shortChapterLabel(chapter, index) {
+        var n = noteChapterNumber(chapter);
+        if (n == null) n = index + 1;
+        var name = String(chapter || 'General').replace(/^(?:chapter|ch)\s*\d+\s*[:·—–-]?\s*/i, '');
+        if (!name) name = String(chapter);
+        return 'CH' + n + ': ' + name;
+      }
+      function renderChapterGrid() {
+        chapterGrid.innerHTML = '';
+        chapterKeys.forEach(function (chapter, i) {
+          var btn = el('button', {
+            className: 'notes-chapter-btn' + (selectedChapter === chapter ? ' active' : ''),
+            type: 'button',
+            'aria-pressed': selectedChapter === chapter ? 'true' : 'false',
+            text: shortChapterLabel(chapter, i)
+          });
+          btn.addEventListener('click', function () {
+            selectedChapter = (selectedChapter === chapter) ? '' : chapter;
+            renderChapterGrid();
+            renderBundled();
+          });
+          chapterGrid.appendChild(btn);
         });
       }
       function renderBundled() {
         bundledList.innerHTML = '';
         var visible = bundled.filter(function (n) {
-          return n._cert === certId && (!chapterSel.value || n._chapter === chapterSel.value);
+          return n._cert === certId && (!selectedChapter || n._chapter === selectedChapter);
         });
         if (!visible.length) {
           bundledList.appendChild(emptyState('No notes found', 'Choose another chapter.'));
@@ -3336,9 +3367,8 @@
           bundledList.appendChild(p);
         });
       }
-      fillChapters();
+      renderChapterGrid();
       renderBundled();
-      chapterSel.addEventListener('change', renderBundled);
     }
     root.appendChild(el('h2', { className: 'mt-3 mb-1', text: 'Personal notes' }));
     var list = el('div', { id: 'personal-notes-list' });
@@ -5127,7 +5157,7 @@
     var about = el('div', { className: 'panel settings-card' });
     about.appendChild(el('div', { className: 'about-head' }, [
       el('div', { className: 'label-upper', text: 'About' }),
-      el('span', { className: 'chip chip-green mono', text: 'v1.9.3' })
+      el('span', { className: 'chip chip-green mono', text: 'v1.9.4' })
     ]));
     about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));

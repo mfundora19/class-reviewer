@@ -2105,6 +2105,38 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   color: var(--text-muted);
 }
 .notes-preview ul, .notes-preview ol { padding-left: 1.4em; margin-bottom: 0.6em; }
+.notes-chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.notes-chapter-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  text-align: left;
+  transition: background var(--motion-fast) var(--ease), color var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease),
+    box-shadow var(--motion-fast) var(--ease);
+}
+.notes-chapter-btn:hover:not(.active) { background: var(--bg-hover); color: var(--text-primary); transform: translateY(-1px); }
+.notes-chapter-btn.active {
+  background: var(--accent-cyan-dim);
+  color: var(--accent-cyan);
+  border-color: color-mix(in srgb, var(--accent-cyan) 40%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-cyan) 14%, transparent);
+}
+@media (max-width: 560px) {
+  .notes-chapter-grid { grid-template-columns: 1fr; }
+}
 
 /* ── Tools ────────────────────────────────────────────────── */
 .tools-tabs {
