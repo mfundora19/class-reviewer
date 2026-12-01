@@ -894,10 +894,10 @@ tags: ["resources", "summary"]
 },
 {
 type: "mcq",
-q: "Reported malware totals rose from 182 million instances in 2013 to over what total in the period described?",
+q: "Reported malware totals rose from 182 million instances in 2013 to over what total in the period covered?",
 options: ["300 million", "750 million", "1.34 billion", "5 billion", "10.5 trillion"],
 answer: 2,
-explain: "Reported malware totals rose from 182 million in 2013 to over 1.34 billion in the period described.",
+explain: "Reported malware totals rose from 182 million in 2013 to over 1.34 billion in the period covered.",
 tags: ["landscape", "malware"]
 },
 {
