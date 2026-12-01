@@ -1,6 +1,6 @@
 /* ReviewApp content manifest — the ONLY file to update when adding content */
 window.ReviewApp.content.setManifest({
-  contentVersion: "1.16.0",
+  contentVersion: "1.17.0",
   certs: [
     { id: "linux-plus", name: "CompTIA Linux+", color: "#f8a63b" },
     { id: "network-plus", name: "CompTIA Network+", color: "#5ad1e6" },
@@ -49,6 +49,7 @@ window.ReviewApp.content.setManifest({
     "network-plus/flashcards/ch07-network-architecture-flashcards.js",
     "network-plus/flashcards/ch08-network-segmentation-flashcards.js",
     "network-plus/flashcards/ch09-wide-area-network-flashcards.js",
+    "network-plus/flashcards/ch10-risk-management-flashcards.js",
 
     // ----------------- Questions -----------------
     "network-plus/questions/ch01-intro-to-networking-questions.js",
@@ -60,6 +61,7 @@ window.ReviewApp.content.setManifest({
     "network-plus/questions/ch07-network-architecture-questions.js",
     "network-plus/questions/ch08-network-segmentation-questions.js",
     "network-plus/questions/ch09-wide-area-network-questions.js",
+    "network-plus/questions/ch10-risk-management-questions.js",
     // ----------------- Notes -----------------
     "network-plus/notes/ch01-intro-to-networking-notes.js",
     "network-plus/notes/ch02-infrastructure-documentation-notes.js",
@@ -70,6 +72,7 @@ window.ReviewApp.content.setManifest({
     "network-plus/notes/ch07-network-architecture-notes.js",
     "network-plus/notes/ch08-network-segmentation-notes.js",
     "network-plus/notes/ch09-wide-area-network-notes.js",
+    "network-plus/notes/ch10-risk-management-notes.js",
     
 
 
