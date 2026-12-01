@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.9.5 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.9.6 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -3331,11 +3331,8 @@
         if (nb != null) return 1;
         return a.localeCompare(b);
       });
-      var selectedChapter = '';
-      var chapterGrid = el('div', { className: 'notes-chapter-grid mb-3', role: 'group', 'aria-label': 'Filter notes by chapter' });
+      var chapterGrid = el('div', { className: 'notes-chapter-grid mb-3', role: 'group', 'aria-label': 'Choose a chapter' });
       root.appendChild(chapterGrid);
-      var bundledList = el('div');
-      root.appendChild(bundledList);
       // Chapter labels read "Chapter N: Name" but the grid shows "CHN: Name".
       function noteChapterNumber(chapter) {
         var m = String(chapter || '').match(/chapter\s*(\d+)/i);
@@ -3349,43 +3346,26 @@
         if (!name) name = String(chapter);
         return 'CH' + n + ': ' + name;
       }
-      function renderChapterGrid() {
-        chapterGrid.innerHTML = '';
-        chapterKeys.forEach(function (chapter, i) {
-          var btn = el('button', {
-            className: 'notes-chapter-btn' + (selectedChapter === chapter ? ' active' : ''),
-            type: 'button',
-            'aria-pressed': selectedChapter === chapter ? 'true' : 'false',
-            text: shortChapterLabel(chapter, i)
-          });
-          btn.addEventListener('click', function () {
-            selectedChapter = (selectedChapter === chapter) ? '' : chapter;
-            renderChapterGrid();
-            renderBundled();
-          });
-          chapterGrid.appendChild(btn);
-        });
-      }
-      function renderBundled() {
-        bundledList.innerHTML = '';
-        var visible = bundled.filter(function (n) {
-          return n._cert === certId && (!selectedChapter || n._chapter === selectedChapter);
-        });
-        if (!visible.length) {
-          bundledList.appendChild(emptyState('No notes found', 'Choose another chapter.'));
-          return;
+      function noteIdFor(chapter) {
+        for (var i = 0; i < bundled.length; i++) {
+          if (bundled[i]._cert === certId && bundled[i]._chapter === chapter) return bundled[i]._id;
         }
-        visible.forEach(function (n) {
-          var p = el('a', { className: 'card mb-2 notes-card', href: '#/notes/' + encodeURIComponent(n._id) });
-          p.appendChild(el('h3', { html: inlineHtml(n.title) }));
-          var certName = cert ? cert.name : (n._cert || 'General');
-          var meta = certName + (n.sections.length > 1 ? ' · ' + n.sections.length + ' sections' : '');
-          p.appendChild(el('div', { className: 'text-muted mt-1', text: meta }));
-          bundledList.appendChild(p);
-        });
+        return null;
       }
-      renderChapterGrid();
-      renderBundled();
+      // Fill down column 1 (CH1-CH6) before column 2 (CH7-CH12).
+      chapterGrid.style.gridTemplateRows = 'repeat(' + Math.max(1, Math.ceil(chapterKeys.length / 2)) + ', auto)';
+      chapterKeys.forEach(function (chapter, i) {
+        var btn = el('button', {
+          className: 'notes-chapter-btn',
+          type: 'button',
+          text: shortChapterLabel(chapter, i)
+        });
+        btn.addEventListener('click', function () {
+          var id = noteIdFor(chapter);
+          if (id) App.core.navigate('#/notes/' + encodeURIComponent(id));
+        });
+        chapterGrid.appendChild(btn);
+      });
     }
     root.appendChild(el('h2', { className: 'mt-3 mb-1', text: 'Personal notes' }));
     var list = el('div', { id: 'personal-notes-list' });
@@ -5174,7 +5154,7 @@
     var about = el('div', { className: 'panel settings-card' });
     about.appendChild(el('div', { className: 'about-head' }, [
       el('div', { className: 'label-upper', text: 'About' }),
-      el('span', { className: 'chip chip-green mono', text: 'v1.9.5' })
+      el('span', { className: 'chip chip-green mono', text: 'v1.9.6' })
     ]));
     about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
