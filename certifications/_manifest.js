@@ -1,6 +1,6 @@
 /* ReviewApp content manifest — the ONLY file to update when adding content */
 window.ReviewApp.content.setManifest({
-  contentVersion: "1.20.0",
+  contentVersion: "1.20.1",
   certs: [
     { id: "linux-plus", name: "CompTIA Linux+", color: "#35c26e" },
     { id: "network-plus", name: "CompTIA Network+", color: "#f8a63b" },

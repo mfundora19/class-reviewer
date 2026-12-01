@@ -49,8 +49,8 @@ back: "Confidentiality: a credit-card number stays hidden via encryption and loc
 tags: ["security-plus", "cia"]
 },
 {
-front: "AAA framework: four stages with the delivery example?",
-back: "Identification (badge shown / username entered), authentication (Gabe verifies the badge / password checked), authorization (entry only for pickup / access only to needed files), accounting (Gabe signs / log file records).",
+front: "AAA framework: four stages with a delivery analogy?",
+back: "Identification (courier shows a badge / user enters a username), authentication (receiver verifies the badge / password checked), authorization (entry only for pickup / access only to needed files), accounting (receiver signs to confirm / log file records).",
 tags: ["security-plus", "aaa"]
 },
 {
@@ -309,18 +309,18 @@ back: "An 18-year-old exposed 156,000 telecom customers ($48M damage), served tw
 tags: ["security-plus", "trending-cyber"]
 },
 {
-front: "Two Rights and a Wrong answers in the module?",
+front: "Two Rights and a Wrong: which statement is wrong in each set?",
 back: "Security: integrity-viewing is wrong (that is confidentiality). Actors: organized-crime disruption is wrong (motive is money). Surfaces: EOL-stops-working is wrong (EOL keeps working). Resources: standards-mandatory is wrong (not strictly mandatory).",
 tags: ["security-plus", "review"]
 },
 {
-front: "Module 1 review-question answers (1-10)?",
-back: "1 technician, 2 Security+ salary statement is false, 3 inversely proportional, 4 confidentiality, 5 authorization, 6 operational, 7 corrective, 8 directive, 9 detective is not before, 10 products-people-procedures definition.",
+front: "Fundamentals check: entry-level role, viewing rule, post-login grant, and after-attack control?",
+back: "Entry-level: security technician. Viewing limited to authorized parties: confidentiality. Granted after login: authorization. Control acting after an attack: corrective.",
 tags: ["security-plus", "review"]
 },
 {
-front: "Module 1 review-question answers (11-20)?",
-back: "11 unskilled attackers, 12 cybersecurity-subset is the statement NOT made, 13 educated/uneducated is not an attribute, 14 ethical, 15 APT, 16 insiders-dismissed is not true, 17 disruption/chaos, 18 threat vector, 19 network protocols not message-based, 20 vendors-first is wrong (suppliers are first).",
+front: "Threat-actor check: lowest skill, hacktivist motive, APT link, and supply-chain first step?",
+back: "Lowest skill: unskilled attackers. Hacktivist motive: ideology and disruption. APTs tie to nation-state actors. A product supply chain starts with suppliers, not vendors.",
 tags: ["security-plus", "review"]
 },
 {
@@ -384,8 +384,8 @@ back: "Isolation as a substitute safeguard is compensating (during); virus remov
 tags: ["security-plus", "controls"]
 },
 {
-front: "Gabe delivery story mapped to computers?",
-back: "Badge shown: username (identification). Badge verified: password (authentication). Entry only for pickup: file access granted (authorization). Signature confirming pickup: log file (accounting).",
+front: "Delivery analogy mapped to AAA on computers?",
+back: "Badge shown: username (identification). Badge verified as genuine: password check (authentication). Entry only for pickup: file access granted (authorization). Signature confirming pickup: log file (accounting).",
 tags: ["security-plus", "aaa"]
 },
 {

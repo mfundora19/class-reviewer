@@ -5,7 +5,7 @@ chapter: "Chapter 1: Introduction to Information Security",
 items: [
 {
 type: "mcq",
-q: "Vittoria is studying computer information systems and has no prior experience. Which information-security position would she most likely be offered?",
+q: "A computer information systems student has no prior work experience. Which information-security position would they most likely be offered?",
 options: ["Security administrator", "Security manager", "Chief information security officer", "Security technician", "Security auditor"],
 answer: 3,
 explain: "The security technician is described as a generally entry-level position requiring technical skills.",
@@ -37,7 +37,7 @@ tags: ["roles", "ciso"]
 },
 {
 type: "mcq",
-q: "Which exam must be passed to earn the CompTIA Security+ certification described in the module?",
+q: "Which exam must be passed to earn the CompTIA Security+ certification?",
 options: ["SY0-401", "SY0-501", "SY0-601", "SY0-801", "SY0-701"],
 answer: 4,
 explain: "CompTIA Security+ is a vendor-neutral credential requiring the SY0-701 exam.",
@@ -143,15 +143,15 @@ tags: ["aaa", "accounting"]
 },
 {
 type: "mcq",
-q: "Gabe checks a delivery person's badge to determine whether it is real before allowing entry. Which AAA element does Gabe's check represent?",
+q: "A person checks a visitor's badge to determine whether it is genuine before allowing entry. In AAA terms, which element does the badge check represent?",
 options: ["Identification", "Authentication", "Authorization", "Accounting", "Registration"],
 answer: 1,
-explain: "Reading the badge to determine whether it is genuine parallels authentication: validating credentials as genuine.",
+explain: "Verifying the badge is genuine parallels authentication: validating presented credentials as genuine before granting anything.",
 tags: ["aaa", "authentication"]
 },
 {
 type: "multi",
-q: "Which uses of accounting data are named in the module?",
+q: "Which of the following are standard uses of AAA accounting data?",
 options: ["Providing an audit trail", "Supporting billing", "Trend analysis", "Identifying resource usage and capacity planning", "Decrypting user passwords"],
 answer: [0, 1, 2, 3],
 explain: "Accounting data supports audit trails, billing, trend analysis, resource-usage identification, and future capacity planning.",
@@ -309,7 +309,7 @@ tags: ["concepts", "information-security"]
 },
 {
 type: "multi",
-q: "Which three layers combine to protect information in the module's model?",
+q: "In the three-layer information-security protection model, which three layers combine to protect information?",
 options: ["Products", "People", "Policies and procedures", "Firewalls", "Antivirus signatures"],
 answer: [0, 1, 2],
 explain: "Protection combines products (tools), people (operators and users), and policies and procedures (guidance).",
@@ -332,7 +332,7 @@ tags: ["concepts", "information-security"]
 },
 {
 type: "fill",
-q: "In the module, the CIA acronym order was changed to AIC while keeping the same three ___.",
+q: "The CIA triad is sometimes reordered as AIC while keeping the same three ___.",
 answer: "principles",
 accepts: ["elements"],
 explain: "CIA was reordered to AIC with the same principles: confidentiality, integrity, and availability.",
@@ -340,7 +340,7 @@ tags: ["cia", "aic"]
 },
 {
 type: "mcq",
-q: "Early cyberattacks often sought fame and recognition, but financial gain is now described as the primary focus of what?",
+q: "Early cyberattacks often sought fame and recognition, but financial gain is now considered the primary focus of what?",
 options: ["Cybercrime", "Academic research", "Software testing", "Hardware recycling", "Technical support"],
 answer: 0,
 explain: "Financial gain became a major motivation and is described as the primary focus of cybercrime.",
@@ -573,7 +573,7 @@ tags: ["attack-surfaces", "voice-calls"]
 },
 {
 type: "multi",
-q: "Which participants move a product from creation to the end user in the described supply chain?",
+q: "In a typical product supply chain, which participants move a product from creation to the end user?",
 options: ["Suppliers providing raw materials", "Manufacturers converting materials", "Vendors purchasing products for resale", "Retailers selling to consumers", "Threat actors writing malware"],
 answer: [0, 1, 2, 3],
 explain: "The chain runs suppliers, manufacturers, vendors, warehouses, distribution centers, retailers, and end users.",
@@ -581,7 +581,7 @@ tags: ["attack-surfaces", "supply-chain"]
 },
 {
 type: "mcq",
-q: "Who stands first in the described product supply chain?",
+q: "In a typical product supply chain running from raw materials to end users, which participant comes first?",
 options: ["Vendors", "Retailers", "Suppliers", "Distributors", "Consumers"],
 answer: 2,
 explain: "Suppliers, providing raw materials, are the first step; vendors purchase products later for resale.",
@@ -644,7 +644,7 @@ tags: ["vulnerabilities", "software"]
 },
 {
 type: "mcq",
-q: "How many Windows 11 vulnerabilities were addressed in 2022 according to the module?",
+q: "How many Windows 11 vulnerabilities were addressed in 2022?",
 options: ["88", "244", "501", "39", "68"],
 answer: 2,
 explain: "Windows 11 had 88 vulnerabilities fixed by the end of 2021 and 501 addressed in 2022.",
@@ -679,7 +679,7 @@ tags: ["vulnerabilities", "eol"]
 },
 {
 type: "multi",
-q: "Which risks of end-of-life hardware are listed in the module?",
+q: "Which of the following are recognized risks of keeping end-of-life hardware in service?",
 options: ["Lack of security updates", "High maintenance cost", "Loss of comprehensive security", "Legal implications", "Faster processing speed"],
 answer: [0, 1, 2, 3],
 explain: "EOL risks include unpatched vulnerabilities, costly maintenance, unreliable aging hardware, and regulatory noncompliance.",
@@ -752,7 +752,7 @@ tags: ["impacts", "identity-theft"]
 },
 {
 type: "multi",
-q: "Which broader effects of a successful attack are named in the module?",
+q: "Which of the following are broader organizational effects of a successful cyberattack?",
 options: ["Availability loss making systems inaccessible", "Lowered productivity", "Financial loss", "Reputational damage", "Stronger encryption by default"],
 answer: [0, 1, 2, 3],
 explain: "Inaccessibility lowers productivity and income-generating work, producing financial loss, while breaches damage reputation.",
@@ -775,7 +775,7 @@ tags: ["resources", "nist"]
 },
 {
 type: "mcq",
-q: "How many core functions does the NIST Cybersecurity Framework list in the module?",
+q: "How many core functions does the NIST Cybersecurity Framework define?",
 options: ["Three", "Four", "Six", "Seven", "Five"],
 answer: 4,
 explain: "The five functions are Identify, Protect, Detect, Respond, and Recover.",

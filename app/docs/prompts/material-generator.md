@@ -384,6 +384,29 @@ allocated across mcq/multi/tf/fill/match.
   or "high-value review" instead.
 - When correctness varies by OS/distro/vendor/version, state the relevant
   distinction only if it materially affects the answer.
+- **Self-contained, explicit stems — no source-relative references.** Every
+  `q` must be fully answerable by someone who has never seen the source
+  notes. The learner studies through the app, not alongside the original
+  module, so the stem must carry all context it needs:
+  - Never point at the source itself: no "in the module", "described in
+    the chapter", "according to the text", "named/listed above", or
+    "the following" pointing at nothing, and no bare figure/table names
+    from the notes ("as shown in Figure 1-4").
+  - Never lean on the module's private narrative devices: unnamed people
+    from examples ("Gabe", "Vittoria"), hypothetical companies, or story
+    details. Either define every role inside the stem ("a person checks a
+    visitor's badge…") or rewrite the scenario around the concept itself.
+  - Name the model, framework, or thing explicitly. Write "in the
+    three-layer information-security model of products, people, and
+    procedures" rather than "in the module's model"; write "the five
+    NIST CSF functions" rather than "the five functions".
+  - Anchor every number and event: "in 2022", "California's 2008 act",
+    "the late-2021 Log4j flaw" — never "that year", "the act
+    described", or "the flaw discussed".
+  - `explain` may cite the source ("the chapter states…") since it appears
+    only after answering, but the `q` stem and every option must stand
+    alone. Run a stranger test on each stem: if a competent learner who
+    never opened the notes cannot tell what is being asked, rewrite it.
 
 ### Step 4 — Output schema (exact — do not modify)
 
