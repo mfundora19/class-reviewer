@@ -93,7 +93,8 @@ All progress lives in the browser's local IndexedDB database. Existing ReviewApp
 ├── certifications/
 │   ├── _manifest.js        # Registry: certifications and their content files
 │   ├── linux-plus/         # questions/ · flashcards/ · notes/ per chapter
-│   └── network-plus/       # questions/ · flashcards/ · notes/ per chapter
+│   ├── network-plus/       # questions/ · flashcards/ · notes/ per chapter
+│   └── security-plus/      # questions/ · flashcards/ · notes/ per chapter
 │       └── command-summaries/  # Extra command quick-references (ch. 4-5)
 ```
 
@@ -154,6 +155,9 @@ under `certifications/` and is registered in `certifications/_manifest.js`:
   and Performance and Recovery.
 - **CompTIA Linux+** — Chapters 1–4: Exploring Linux, Servers / Services /
   Security, Files / Directories / Search, and Filtering / Redirecting / Editing.
+- **CompTIA Security+** — Chapter 1: Introduction to Information Security
+  (security principles, threat actors, attack surfaces, vulnerabilities,
+  and security resources).
 
 ---
 

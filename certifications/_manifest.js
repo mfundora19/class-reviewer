@@ -1,9 +1,10 @@
 /* ReviewApp content manifest — the ONLY file to update when adding content */
 window.ReviewApp.content.setManifest({
-  contentVersion: "1.19.3",
+  contentVersion: "1.20.0",
   certs: [
-    { id: "linux-plus", name: "CompTIA Linux+", color: "#f8a63b" },
-    { id: "network-plus", name: "CompTIA Network+", color: "#5ad1e6" },
+    { id: "linux-plus", name: "CompTIA Linux+", color: "#35c26e" },
+    { id: "network-plus", name: "CompTIA Network+", color: "#f8a63b" },
+    { id: "security-plus", name: "CompTIA Security+", color: "#3b82f6" },
   ],
   files: [
     // ++++++++++++++++ TEMPLATE +++++++++++++++++++++++
@@ -79,7 +80,15 @@ window.ReviewApp.content.setManifest({
     "network-plus/notes/ch10-risk-management-notes.js",
     "network-plus/notes/ch11-access-control-notes.js",
     "network-plus/notes/ch12-performance-recovery-notes.js",
-    
+
+    // ====================  Security+  ====================
+    // ----------------- Flashcards -----------------
+    "security-plus/flashcards/ch01-intro-to-info-sec-flashcards.js",
+    // ----------------- Questions -----------------
+    "security-plus/questions/ch01-intro-to-info-sec-questions.js",
+    // ----------------- Notes -----------------
+    "security-plus/notes/ch01-notes.js",
+ 
 
 
 
