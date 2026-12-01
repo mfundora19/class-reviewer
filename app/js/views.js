@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.9.4 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.9.5 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -1055,8 +1055,25 @@
        the amount are read from the live form controls, so rapid changes can
        never desynchronize the summary from the inputs. */
     var mcQtyMode = 'total';
+    // Chapter labels read 'Chapter N: Name' (or 'Ch N ...'), so a plain
+    // .sort() would list Chapter 10 before Chapter 2. Sort numerically.
+    function quizChapterNumber(chapter) {
+      var m = String(chapter || '').match(/chapter\s*(\d+)/i);
+      if (m) return parseInt(m[1], 10);
+      return App.content.chapterNumber ? App.content.chapterNumber(chapter) : null;
+    }
+    function sortQuizChapters(keys) {
+      return keys.slice().sort(function (a, b) {
+        var na = quizChapterNumber(a);
+        var nb = quizChapterNumber(b);
+        if (na != null && nb != null) return na - nb;
+        if (na != null) return -1;
+        if (nb != null) return 1;
+        return a.localeCompare(b);
+      });
+    }
     function mcChapterNames() {
-      return Object.keys(App.content.getChapters(certId, 'questions')).sort();
+      return sortQuizChapters(Object.keys(App.content.getChapters(certId, 'questions')));
     }
     function multiCounts() {
       var chs = App.content.getChapters(certId, 'questions');
@@ -1170,7 +1187,7 @@
       if (selectedMode === 'chapter') {
         var chSel = el('select', { className: 'form-control', id: 'qz-chapter' });
         var chs = App.content.getChapters(certId, 'questions');
-        Object.keys(chs).sort().forEach(function (ch) {
+        sortQuizChapters(Object.keys(chs)).forEach(function (ch) {
           chSel.appendChild(el('option', { value: ch, text: ch + ' (' + chs[ch].length + ')' }));
         });
         optsPanel.appendChild(el('div', { className: 'form-group' }, [el('label', { text: 'Chapter' }), chSel]));
@@ -5157,7 +5174,7 @@
     var about = el('div', { className: 'panel settings-card' });
     about.appendChild(el('div', { className: 'about-head' }, [
       el('div', { className: 'label-upper', text: 'About' }),
-      el('span', { className: 'chip chip-green mono', text: 'v1.9.4' })
+      el('span', { className: 'chip chip-green mono', text: 'v1.9.5' })
     ]));
     about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
