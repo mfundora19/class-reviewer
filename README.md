@@ -155,7 +155,7 @@ under `certifications/` and is registered in `certifications/_manifest.js`:
   and Performance and Recovery.
 - **CompTIA Linux+** — Chapters 1–4: Exploring Linux, Servers / Services /
   Security, Files / Directories / Search, and Filtering / Redirecting / Editing.
-- **CompTIA Security+** — Chapters 1–11: Introduction to Information Security
+- **CompTIA Security+** — Chapters 1–12: Introduction to Information Security
   (principles, threat actors, attack surfaces, vulnerabilities, resources),
   Pervasive Attack Surfaces and Controls (social engineering, physical
   security, data controls), Fundamentals of Cryptography (steganography,
@@ -178,7 +178,11 @@ under `certifications/` and is registered in `certifications/_manifest.js`:
   management and microservices, cloud firewalls, SWG, CASB, SASE/SSE,
   responsibility matrix, audits, zones, secrets management, functional-area
   and hybrid controls, hypervisors, containers, VDI, SDN, SD-WAN, SDV, and
-  virtual risks, sprawl, and SELinux hardening).
+  virtual risks, sprawl,   and SELinux hardening), and Vulnerability Management
+  (scanning foundations, package monitoring, threat intelligence and sharing,
+  privacy and formats, scan decisions, tools and configuration, validation and
+  reporting, prioritization and remediation, audits, penetration testing, and
+  reconnaissance).
 
 ---
 
