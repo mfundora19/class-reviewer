@@ -155,14 +155,16 @@ under `certifications/` and is registered in `certifications/_manifest.js`:
   and Performance and Recovery.
 - **CompTIA Linux+** — Chapters 1–4: Exploring Linux, Servers / Services /
   Security, Files / Directories / Search, and Filtering / Redirecting / Editing.
-- **CompTIA Security+** — Chapters 1–5: Introduction to Information Security
+- **CompTIA Security+** — Chapters 1–6: Introduction to Information Security
   (principles, threat actors, attack surfaces, vulnerabilities, resources),
   Pervasive Attack Surfaces and Controls (social engineering, physical
   security, data controls), Fundamentals of Cryptography (steganography,
   hashes, symmetric/asymmetric algorithms, deployment, attacks), Advanced
   Cryptography (certificates, PKI, secure transport protocols, implementation),
-  and Endpoint Vulnerabilities, Attacks, and Defenses (malware, application
-  attacks, endpoint protection and hardening).
+  Endpoint Vulnerabilities, Attacks, and Defenses (malware, application
+  attacks, endpoint protection and hardening), and Mobile, Embedded, and
+  Application Security (mobile devices, embedded systems and IoT, application
+  security and secure coding).
 
 ---
 
