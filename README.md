@@ -18,6 +18,7 @@ data is kept privately in the browser's IndexedDB database.
 - [Screenshots](#screenshots)
 - [Quick start](#quick-start)
 - [Main features](#main-features)
+- [Project structure](#project-structure)
 - [Multi-Chapter quiz mode](#multi-chapter-quiz-mode)
 - [Study content](#study-content)
 - [Content formatting](#content-formatting)
@@ -76,6 +77,31 @@ All progress lives in the browser's local IndexedDB database. Existing ReviewApp
 - **Permissions Practice** — a procedurally generated exercise engine (no question bank) built into the Permissions tool: mode conversions, symbolic `chmod` deltas, permission-matrix configuration, special bits, and file/directory scenarios. Includes difficulty levels, configurable exercise types, session stats, structured per-class feedback, and keyboard shortcuts (`1-4` to pick options, Enter to submit).
 - **Search** — global search across notes, flashcards, questions, ports, and commands. Press **`/`** anywhere to focus the search bar. Choosing a note result scrolls directly to the first matching text occurrence inside the chapter.
 - **Settings** — themes, text size, animations, exam threshold, and Backup & Data.
+
+## Project structure
+
+```text
+.
+├── ReviewApp.html          # App entry point (open this in a browser)
+├── app/
+│   ├── assets/             # Favicons / icons
+│   ├── css/                # App stylesheet
+│   ├── js/                 # App source (classic scripts, no build step)
+│   ├── tests/              # Plain-JS test suites (see Development & tests)
+│   └── docs/               # Guides, AI prompt templates, screenshots
+├── certifications/
+│   ├── _manifest.js        # Registry: certifications and their content files
+│   ├── linux-plus/         # questions/ · flashcards/ · notes/ per chapter
+│   └── network-plus/       # questions/ · flashcards/ · notes/ per chapter
+│       └── command-summaries/  # Extra command quick-references (ch. 4-5)
+└── tools/                  # Dev utilities: preview server, content validators
+```
+
+Ignored locally (see `.gitignore`): OS/editor junk, `node_modules/`, Python
+caches, local databases, logs, secrets, and the `.freebuff/` / `.cloud-attachments/`
+workspace folders.
+
+---
 
 ## Multi-Chapter quiz mode
 
@@ -185,7 +211,6 @@ and use the full schemas in
 **AI prompts**
 
 - **[Material Generator prompts](./app/docs/prompts/material-generator.md)** — ready-made prompts that turn your notes into complete content files (flashcards, questions, notes)
-- **[Book/PDF → Obsidian Notes](./app/docs/prompts/linux-to-obsidian.md)** — a copy-and-paste master prompt that converts a book or PDF into polished, structured Obsidian study notes
 
 ---
 
@@ -215,10 +240,15 @@ node app/tests/answer-validation.test.js
 node app/tests/backup-import.test.js
 node app/tests/flashcards.test.js
 node app/tests/markdown.test.js
+node app/tests/multi-chapter.test.js
 node app/tests/perms-exercise.test.js
 node app/tests/question-quality.test.js
 node app/tests/quiz-retry.test.js
+node app/tests/study-streak.test.js
 ```
+
+Developer utilities (preview server, content validators) live in
+[`tools/`](./tools/) — see [`tools/README.md`](./tools/README.md).
 
 ---
 

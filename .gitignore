@@ -4,10 +4,42 @@
 # OS junk
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Desktop.ini
 
 # Editor / IDE
 .vscode/
 .idea/
+*.swp
+*.swo
+*~
+
+# Dependencies
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Logs & temp
+*.log
+*.tmp
+*.bak
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
 
 
 ## Agents
