@@ -88,13 +88,13 @@ All progress lives in the browser's local IndexedDB database. Existing ReviewApp
 │   ├── css/                # App stylesheet
 │   ├── js/                 # App source (classic scripts, no build step)
 │   ├── tests/              # Plain-JS test suites (see Development & tests)
+│   ├── tools/              # Dev utilities: preview server, content validators
 │   └── docs/               # Guides, AI prompt templates, screenshots
 ├── certifications/
 │   ├── _manifest.js        # Registry: certifications and their content files
 │   ├── linux-plus/         # questions/ · flashcards/ · notes/ per chapter
 │   └── network-plus/       # questions/ · flashcards/ · notes/ per chapter
 │       └── command-summaries/  # Extra command quick-references (ch. 4-5)
-└── tools/                  # Dev utilities: preview server, content validators
 ```
 
 Ignored locally (see `.gitignore`): OS/editor junk, `node_modules/`, Python
@@ -248,7 +248,7 @@ node app/tests/study-streak.test.js
 ```
 
 Developer utilities (preview server, content validators) live in
-[`tools/`](./tools/) — see [`tools/README.md`](./tools/README.md).
+[`app/tools/`](./app/tools/) — see [`app/tools/README.md`](./app/tools/README.md).
 
 ---
 

@@ -1,7 +1,7 @@
 // Static file server for the ReviewApp preview.
-// Usage (from the repo root): node tools/serve.js   (serves the repo root on 127.0.0.1:8734)
+// Usage (from the repo root): node app/tools/serve.js   (serves the repo root on 127.0.0.1:8734)
 var http = require("http"), fs = require("fs"), path = require("path");
-var root = path.resolve(__dirname, "..");
+var root = path.resolve(__dirname, "..", "..");
 var port = 8734;
 var mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".json": "application/json", ".md": "text/markdown" };
 http.createServer(function (req, res) {
