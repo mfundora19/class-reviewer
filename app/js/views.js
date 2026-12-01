@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.9.7 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.9.8 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -2011,8 +2011,7 @@
         if (f.qtyMode === 'perChapter') {
           summary.textContent = planned.plannedTotal + ' questions · ' + f.count + ' from each of ' + f.chapters.length + ' chapter' + (f.chapters.length === 1 ? '' : 's') + '.';
         } else {
-          var parts = f.chapters.map(function (ch) { return planned.plan[ch]; });
-          summary.textContent = planned.plannedTotal + ' questions · split ' + parts.join(' + ') + ' across ' + f.chapters.length + ' chapter' + (f.chapters.length === 1 ? '' : 's') + '.';
+          summary.textContent = planned.plannedTotal + ' questions · ' + f.chapters.length + ' chapter' + (f.chapters.length === 1 ? '' : 's') + '.';
         }
         if (timeAuto) timeInput.value = String(planned.plannedTotal);
       } else if (!f.chapters.length) {
@@ -2039,7 +2038,32 @@
         exMsg.appendChild(el('p', { className: 'text-muted', style: { fontSize: '0.88rem' }, text: text }));
       });
     }
-    var listWrap = el('div', { className: 'flex gap-sm mb-2', style: { flexWrap: 'wrap' } });
+    function showSplitDetails() {
+      var f = readExamForm();
+      var counts = examCounts();
+      if (!f.chapters.length || !(f.count >= 1)) {
+        App.toast('Select chapters and a question count first', 'error');
+        return;
+      }
+      var planned = App.quiz.planMultiChapter(counts, {
+        chapters: f.chapters, qtyMode: f.qtyMode, total: f.count, perChapter: f.count
+      });
+      var body = el('div');
+      if (f.qtyMode === 'perChapter') {
+        body.appendChild(el('p', { className: 'text-muted mb-2', text: planned.plannedTotal + ' questions · ' + f.count + ' from each chapter.' }));
+      } else {
+        body.appendChild(el('p', { className: 'text-muted mb-2', text: planned.plannedTotal + ' questions split across ' + f.chapters.length + ' chapter' + (f.chapters.length === 1 ? '' : 's') + ' (total budget).' }));
+      }
+      var list = el('ul', { className: 'exam-split-list' });
+      f.chapters.forEach(function (ch) {
+        list.appendChild(el('li', { text: shortExamLabel(ch) + ' — ' + planned.plan[ch] + ' question' + (planned.plan[ch] === 1 ? '' : 's') }));
+      });
+      body.appendChild(list);
+      App.core.openModal(body, { title: 'Question distribution' });
+    }
+    var listWrap = el('div', { className: 'exam-chapter-grid mb-2' });
+    // Column-first order like the notes grid: CH1-CH6 down column 1.
+    listWrap.style.gridTemplateRows = 'repeat(' + Math.max(1, Math.ceil(chKeys.length / 2)) + ', auto)';
     chKeys.forEach(function (ch) {
       var lab = el('label', { className: 'chip chip-muted', style: { cursor: 'pointer' }, title: ch });
       var cb = el('input', {
@@ -2107,7 +2131,13 @@
       exStepper.el
     ]));
     if (available > 0 && available < 100) exStepper.input.value = String(available);
-    panel.appendChild(el('div', { className: 'mb-2' }, [summary]));
+    var splitInfoBtn = el('button', {
+      className: 'btn btn-ghost btn-sm', type: 'button', text: 'ⓘ Details',
+      title: 'Show how questions are distributed across chapters',
+      'aria-label': 'Show how questions are distributed across chapters',
+      onClick: showSplitDetails
+    });
+    panel.appendChild(el('div', { className: 'flex gap-sm mb-2', style: { alignItems: 'center', flexWrap: 'wrap' } }, [summary, splitInfoBtn]));
     panel.appendChild(el('div', { className: 'mb-2' }, [exMsg]));
     panel.appendChild(el('div', { className: 'form-group mb-2' }, [
       el('label', { for: 'ex-time', text: 'Time limit (minutes, 60s per question by default)' }),
@@ -5298,7 +5328,7 @@
     var about = el('div', { className: 'panel settings-card' });
     about.appendChild(el('div', { className: 'about-head' }, [
       el('div', { className: 'label-upper', text: 'About' }),
-      el('span', { className: 'chip chip-green mono', text: 'v1.9.7' })
+      el('span', { className: 'chip chip-green mono', text: 'v1.9.8' })
     ]));
     about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));

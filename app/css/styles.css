@@ -2138,6 +2138,18 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 @media (max-width: 560px) {
   .notes-chapter-grid { grid-template-columns: 1fr; }
 }
+.exam-chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 0.6rem;
+}
+.exam-chapter-grid .chip { justify-content: flex-start; }
+@media (max-width: 560px) {
+  .exam-chapter-grid { grid-template-columns: 1fr; }
+}
+.exam-split-list { padding-left: 1.4em; margin: 0.4em 0; }
+.exam-split-list li { margin-bottom: 0.25em; }
 
 /* ── Tools ────────────────────────────────────────────────── */
 .tools-tabs {
