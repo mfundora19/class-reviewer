@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.9.8 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.9.9 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -1948,13 +1948,15 @@
     var exQtyMode = 'total';
     var selected = {};
     chKeys.forEach(function (ch) { selected[ch] = true; });
-    var summary = el('p', { className: 'text-muted mb-2', id: 'ex-summary' });
+    var summary = el('p', { className: 'text-muted', id: 'ex-summary', style: { marginBottom: '0' } });
     var exMsg = el('div', { id: 'ex-msg' });
     // The time limit tracks 60s per planned question until the learner
     // edits it by hand.
     var timeAuto = true;
     var timeInput = el('input', {
       className: 'form-control', type: 'number', id: 'ex-time', min: '1',
+      style: { width: '6rem' },
+      title: '60 seconds per question by default',
       onInput: function () { timeAuto = false; }
     });
     var chapterBoxes = {};
@@ -2072,7 +2074,7 @@
       });
       chapterBoxes[ch] = cb;
       lab.appendChild(cb);
-      lab.appendChild(document.createTextNode(shortExamLabel(ch) + ' (' + chs[ch].length + ')'));
+      lab.appendChild(el('span', { className: 'exam-chapter-name', text: shortExamLabel(ch) }));
       listWrap.appendChild(lab);
     });
     panel.appendChild(el('div', { className: 'form-group mb-2' }, [
@@ -2126,23 +2128,24 @@
     var exStepper = stepperField({ id: 'ex-count', value: '100', min: '1' });
     exStepper.input.addEventListener('input', refreshExamSetup);
     exStepper.input.addEventListener('change', refreshExamSetup);
-    panel.appendChild(el('div', { className: 'form-group mb-2' }, [
-      exCountLabel,
-      exStepper.el
-    ]));
     if (available > 0 && available < 100) exStepper.input.value = String(available);
     var splitInfoBtn = el('button', {
-      className: 'btn btn-ghost btn-sm', type: 'button', text: 'ⓘ Details',
+      className: 'btn btn-ghost btn-sm', type: 'button',
+      html: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.6"/><path d="M8 7.4v3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="4.9" r="1.05" fill="currentColor"/></svg><span>Details</span>',
       title: 'Show how questions are distributed across chapters',
       'aria-label': 'Show how questions are distributed across chapters',
+      style: { marginLeft: 'auto' },
       onClick: showSplitDetails
     });
-    panel.appendChild(el('div', { className: 'flex gap-sm mb-2', style: { alignItems: 'center', flexWrap: 'wrap' } }, [summary, splitInfoBtn]));
-    panel.appendChild(el('div', { className: 'mb-2' }, [exMsg]));
-    panel.appendChild(el('div', { className: 'form-group mb-2' }, [
-      el('label', { for: 'ex-time', text: 'Time limit (minutes, 60s per question by default)' }),
+    var countTimeRow = el('div', { className: 'exam-count-row mb-2' });
+    countTimeRow.appendChild(el('div', { className: 'exam-count-field' }, [exCountLabel, exStepper.el]));
+    countTimeRow.appendChild(el('div', { className: 'exam-count-field' }, [
+      el('label', { for: 'ex-time', text: 'Time limit (min)', title: '60 seconds per question by default' }),
       timeInput
     ]));
+    panel.appendChild(countTimeRow);
+    panel.appendChild(el('div', { className: 'flex gap-sm mb-2', style: { alignItems: 'center', flexWrap: 'wrap' } }, [summary, splitInfoBtn]));
+    panel.appendChild(el('div', { className: 'mb-2' }, [exMsg]));
     root.appendChild(panel);
     refreshExamSetup();
     root.appendChild(el('button', {
@@ -5328,7 +5331,7 @@
     var about = el('div', { className: 'panel settings-card' });
     about.appendChild(el('div', { className: 'about-head' }, [
       el('div', { className: 'label-upper', text: 'About' }),
-      el('span', { className: 'chip chip-green mono', text: 'v1.9.8' })
+      el('span', { className: 'chip chip-green mono', text: 'v1.9.9' })
     ]));
     about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
