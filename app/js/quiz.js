@@ -1228,14 +1228,18 @@
   var examSession = null;
 
   function startExam(config) {
-    var pool = App.content.getByCert('questions', config.cert);
+    // A pre-selected question set (exam setup with total/per-chapter
+    // quotas) skips the pool filtering below.
+    var pool = Array.isArray(config.questions) && config.questions.length
+      ? config.questions.slice()
+      : App.content.getByCert('questions', config.cert);
     if (!pool.length) {
       App.toast('No questions for this cert', 'error');
       return null;
     }
     // Optional chapter filter from the exam setup screen. An empty or
     // missing list means "all chapters", keeping older callers working.
-    if (Array.isArray(config.chapters) && config.chapters.length) {
+    if (!config.questions && Array.isArray(config.chapters) && config.chapters.length) {
       var wanted = {};
       config.chapters.forEach(function (ch) { wanted[ch] = true; });
       pool = pool.filter(function (q) { return wanted[q._chapter]; });

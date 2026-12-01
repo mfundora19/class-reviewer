@@ -171,7 +171,7 @@
     } : App.content.counts();
     var stats = App.store.getDashboardStats(certId);
 
-    var termText = 'reviewapp v1.9.6 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
+    var termText = 'reviewapp v1.9.7 — ' + (cert ? cert.name + ' · ' : '') + compactNumber(counts.questions) + ' questions · ' +
       compactNumber(counts.flashcards) + ' cards — SYSTEM READY';
     var strip = el('div', { className: 'terminal-strip', 'aria-label': 'System status' });
     root.appendChild(strip);
@@ -1914,7 +1914,27 @@
     root.appendChild(el('h1', { text: 'Exam Simulation' }));
     root.appendChild(el('p', { className: 'text-muted mb-3', text: 'CompTIA-style timed exam for ' + cert.name + '. No feedback until you submit.' }));
     var chs = App.content.getChapters(certId, 'questions');
-    var chKeys = Object.keys(chs).sort();
+    // Numeric chapter order ('Chapter 10' after 'Chapter 9') and short
+    // labels without the 'Chapter' prefix, like the multi-chapter quiz.
+    function examChapterNumber(chapter) {
+      var m = String(chapter || '').match(/chapter\s*(\d+)/i);
+      if (m) return parseInt(m[1], 10);
+      return App.content.chapterNumber ? App.content.chapterNumber(chapter) : null;
+    }
+    function sortExamChapters(keys) {
+      return keys.slice().sort(function (a, b) {
+        var na = examChapterNumber(a);
+        var nb = examChapterNumber(b);
+        if (na != null && nb != null) return na - nb;
+        if (na != null) return -1;
+        if (nb != null) return 1;
+        return a.localeCompare(b);
+      });
+    }
+    function shortExamLabel(chapter) {
+      return String(chapter).replace(/^chapter\s+/i, '');
+    }
+    var chKeys = sortExamChapters(Object.keys(chs));
     var available = chKeys.reduce(function (n, ch) { return n + chs[ch].length; }, 0);
     if (!available) { root.appendChild(emptyState('No questions', 'This certification has no exam questions yet.')); return; }
     var panel = el('div', { className: 'panel' });
@@ -1922,47 +1942,117 @@
       el('span', { className: 'chip chip-muted', style: { color: cert.color, borderColor: 'currentColor' }, text: cert.name }),
       el('span', { className: 'text-muted', text: available + ' questions available' })
     ]));
-    // Chapter picker — every chapter starts selected; the exam covers all
-    // questions in the selected chapters (no separate question count).
+    // Chapter picker — every chapter starts selected. Like the
+    // multi-chapter quiz, the exam takes a total question budget or a
+    // per-chapter amount, and a single chapter is allowed.
+    var exQtyMode = 'total';
     var selected = {};
     chKeys.forEach(function (ch) { selected[ch] = true; });
-    var summary = el('p', { className: 'text-muted mb-2' });
-    // The time limit tracks 60s per selected question until the learner
+    var summary = el('p', { className: 'text-muted mb-2', id: 'ex-summary' });
+    var exMsg = el('div', { id: 'ex-msg' });
+    // The time limit tracks 60s per planned question until the learner
     // edits it by hand.
     var timeAuto = true;
     var timeInput = el('input', {
       className: 'form-control', type: 'number', id: 'ex-time', min: '1',
       onInput: function () { timeAuto = false; }
     });
-    var listWrap = el('div', { className: 'flex gap-sm mb-2', style: { flexWrap: 'wrap' } });
     var chapterBoxes = {};
     function selectedChapters() {
       return chKeys.filter(function (ch) { return selected[ch]; });
     }
-    function selectedCount() {
-      return chKeys.reduce(function (n, ch) { return n + (selected[ch] ? chs[ch].length : 0); }, 0);
+    function examCounts() {
+      var counts = {};
+      chKeys.forEach(function (ch) { counts[ch] = (chs[ch] || []).length; });
+      return counts;
+    }
+    function readExamForm() {
+      var input = panel.querySelector('#ex-count');
+      return { chapters: selectedChapters(), qtyMode: exQtyMode, count: input ? (parseInt(input.value, 10) || 0) : 0 };
+    }
+    // A single chapter is valid here (unlike the multi-chapter quiz).
+    function validateExamForm(f, counts) {
+      var errors = [];
+      var infos = [];
+      if (f.chapters.length < 1) {
+        errors.push('Select at least one chapter.');
+        return { ok: false, errors: errors, infos: infos };
+      }
+      if (!(f.count >= 1)) {
+        errors.push('Enter how many ' + (f.qtyMode === 'perChapter' ? 'questions you want from each chapter' : 'questions you want in total') + ' (at least 1).');
+        return { ok: false, errors: errors, infos: infos };
+      }
+      var planned = App.quiz.planMultiChapter(counts, {
+        chapters: f.chapters,
+        qtyMode: f.qtyMode,
+        total: f.count,
+        perChapter: f.count
+      });
+      if (f.qtyMode === 'perChapter') {
+        planned.shortfalls.forEach(function (s) {
+          errors.push('"' + s.chapter + '" has only ' + s.available + ' question' + (s.available === 1 ? '' : 's') + ' available (requested ' + s.requested + '). Lower the per-chapter amount or deselect it.');
+        });
+      } else if (planned.shortfalls.length) {
+        errors.push('Only ' + planned.plannedTotal + ' questions are available across the selected chapters (requested ' + planned.requestedTotal + '). Lower the total or select more chapters.');
+      } else if (f.count < f.chapters.length) {
+        infos.push('Fewer questions than chapters: only ' + f.count + ' of the ' + f.chapters.length + ' selected chapters will contribute one question each.');
+      }
+      return { ok: !errors.length, errors: errors, infos: infos };
     }
     function refreshExamSetup() {
-      var count = selectedCount();
-      if (timeAuto) timeInput.value = String(count); // 60s per question, in minutes
-      var nCh = selectedChapters().length;
-      summary.textContent = count
-        ? (count + ' question' + (count === 1 ? '' : 's') + ' in ' + nCh + ' selected chapter' + (nCh === 1 ? '' : 's') + ' · ' + count + ' min at 60s each')
-        : 'Select at least one chapter to begin.';
+      if (!panel.querySelector('#ex-summary')) return;
+      var f = readExamForm();
+      var counts = examCounts();
+      var v = validateExamForm(f, counts);
+      if (v.ok) {
+        var planned = App.quiz.planMultiChapter(counts, {
+          chapters: f.chapters, qtyMode: f.qtyMode, total: f.count, perChapter: f.count
+        });
+        if (f.qtyMode === 'perChapter') {
+          summary.textContent = planned.plannedTotal + ' questions · ' + f.count + ' from each of ' + f.chapters.length + ' chapter' + (f.chapters.length === 1 ? '' : 's') + '.';
+        } else {
+          var parts = f.chapters.map(function (ch) { return planned.plan[ch]; });
+          summary.textContent = planned.plannedTotal + ' questions · split ' + parts.join(' + ') + ' across ' + f.chapters.length + ' chapter' + (f.chapters.length === 1 ? '' : 's') + '.';
+        }
+        if (timeAuto) timeInput.value = String(planned.plannedTotal);
+      } else if (!f.chapters.length) {
+        summary.textContent = 'Select at least one chapter to begin.';
+      } else {
+        summary.textContent = f.chapters.length + ' chapter' + (f.chapters.length === 1 ? '' : 's') + ' selected.';
+      }
+      var input = panel.querySelector('#ex-count');
+      if (input) {
+        var max = 0;
+        if (f.qtyMode === 'perChapter') {
+          f.chapters.forEach(function (ch) { max = Math.max(max, counts[ch] || 0); });
+        } else {
+          f.chapters.forEach(function (ch) { max += counts[ch] || 0; });
+        }
+        if (!f.chapters.length) max = App.content.getByCert('questions', certId).length;
+        input.setAttribute('max', String(Math.max(max, 1)));
+      }
+      exMsg.innerHTML = '';
+      v.errors.forEach(function (text) {
+        exMsg.appendChild(el('p', { style: { color: 'var(--error)', fontSize: '0.88rem' }, text: text }));
+      });
+      v.infos.forEach(function (text) {
+        exMsg.appendChild(el('p', { className: 'text-muted', style: { fontSize: '0.88rem' }, text: text }));
+      });
     }
+    var listWrap = el('div', { className: 'flex gap-sm mb-2', style: { flexWrap: 'wrap' } });
     chKeys.forEach(function (ch) {
-      var lab = el('label', { className: 'chip chip-muted', style: { cursor: 'pointer' } });
+      var lab = el('label', { className: 'chip chip-muted', style: { cursor: 'pointer' }, title: ch });
       var cb = el('input', {
         type: 'checkbox', value: ch, checked: 'checked', style: { marginRight: '4px' },
         onChange: function () { selected[ch] = cb.checked; refreshExamSetup(); }
       });
       chapterBoxes[ch] = cb;
       lab.appendChild(cb);
-      lab.appendChild(document.createTextNode(ch + ' (' + chs[ch].length + ')'));
+      lab.appendChild(document.createTextNode(shortExamLabel(ch) + ' (' + chs[ch].length + ')'));
       listWrap.appendChild(lab);
     });
     panel.appendChild(el('div', { className: 'form-group mb-2' }, [
-      el('label', { text: 'Chapters' }),
+      el('label', { text: 'Chapters (select at least 1)' }),
       el('div', { className: 'flex gap-sm mb-1' }, [
         el('button', {
           className: 'btn btn-ghost btn-sm', type: 'button', text: 'Select all',
@@ -1975,7 +2065,50 @@
       ]),
       listWrap.childNodes.length ? listWrap : el('span', { className: 'text-muted', text: 'No chapters found' })
     ]));
+    var exCountLabel = el('label', { id: 'ex-count-label', text: 'Total questions' });
+    var qtyToggle = el('div', { className: 'tools-tabs' });
+    var totalTab = el('button', {
+      className: 'tool-tab' + (exQtyMode === 'total' ? ' active' : ''), text: 'Total questions',
+      title: 'Set the total size of the exam, split across chapters',
+      onClick: function () {
+        exQtyMode = 'total';
+        totalTab.classList.add('active');
+        perTab.classList.remove('active');
+        exCountLabel.textContent = 'Total questions';
+        var cInput = panel.querySelector('#ex-count');
+        if (cInput) cInput.value = '100';
+        refreshExamSetup();
+      }
+    });
+    var perTab = el('button', {
+      className: 'tool-tab' + (exQtyMode === 'perChapter' ? ' active' : ''), text: 'Per chapter',
+      title: 'Set how many questions to draw from each chapter',
+      onClick: function () {
+        exQtyMode = 'perChapter';
+        perTab.classList.add('active');
+        totalTab.classList.remove('active');
+        exCountLabel.textContent = 'Questions per chapter';
+        var pInput = panel.querySelector('#ex-count');
+        if (pInput) pInput.value = '25';
+        refreshExamSetup();
+      }
+    });
+    qtyToggle.appendChild(totalTab);
+    qtyToggle.appendChild(perTab);
+    panel.appendChild(el('div', { className: 'form-group mb-2' }, [
+      el('label', { text: 'How many questions?' }),
+      qtyToggle
+    ]));
+    var exStepper = stepperField({ id: 'ex-count', value: '100', min: '1' });
+    exStepper.input.addEventListener('input', refreshExamSetup);
+    exStepper.input.addEventListener('change', refreshExamSetup);
+    panel.appendChild(el('div', { className: 'form-group mb-2' }, [
+      exCountLabel,
+      exStepper.el
+    ]));
+    if (available > 0 && available < 100) exStepper.input.value = String(available);
     panel.appendChild(el('div', { className: 'mb-2' }, [summary]));
+    panel.appendChild(el('div', { className: 'mb-2' }, [exMsg]));
     panel.appendChild(el('div', { className: 'form-group mb-2' }, [
       el('label', { for: 'ex-time', text: 'Time limit (minutes, 60s per question by default)' }),
       timeInput
@@ -1985,12 +2118,23 @@
     root.appendChild(el('button', {
       className: 'btn btn-primary btn-lg mt-2', text: 'Begin Exam',
       onClick: function () {
-        var chapters = selectedChapters();
-        if (!chapters.length) { App.toast('Select at least one chapter', 'error'); return; }
-        var count = selectedCount();
+        var f = readExamForm();
+        var v = validateExamForm(f, examCounts());
+        if (!v.ok) {
+          refreshExamSetup();
+          App.toast(v.errors[0] || 'Select at least one chapter', 'error');
+          return;
+        }
+        var planned = App.quiz.planMultiChapter(examCounts(), {
+          chapters: f.chapters, qtyMode: f.qtyMode, total: f.count, perChapter: f.count
+        });
+        var byChapter = {};
+        f.chapters.forEach(function (ch) { byChapter[ch] = chs[ch] || []; });
+        var picked = App.quiz.selectMultiChapterQuestions(byChapter, planned.plan);
+        if (!picked.length) { App.toast('No questions in the selected chapters', 'error'); return; }
         var timeMin = parseInt((timeInput || {}).value, 10);
-        var timeLimit = timeMin > 0 ? timeMin * 60 : count * 60;
-        if (!App.quiz.startExam({ cert: certId, chapters: chapters, count: count, timeLimit: timeLimit })) return;
+        var timeLimit = timeMin > 0 ? timeMin * 60 : planned.plannedTotal * 60;
+        if (!App.quiz.startExam({ cert: certId, questions: picked, count: planned.plannedTotal, timeLimit: timeLimit })) return;
         root.innerHTML = '';
         renderExamPlayer(root);
       }
@@ -5154,7 +5298,7 @@
     var about = el('div', { className: 'panel settings-card' });
     about.appendChild(el('div', { className: 'about-head' }, [
       el('div', { className: 'label-upper', text: 'About' }),
-      el('span', { className: 'chip chip-green mono', text: 'v1.9.6' })
+      el('span', { className: 'chip chip-green mono', text: 'v1.9.7' })
     ]));
     about.appendChild(el('p', { className: 'about-tagline', text: 'ReviewApp — offline study hub for CompTIA Linux+ and Network+.' }));
     about.appendChild(el('p', { className: 'text-muted about-desc', text: 'Vanilla HTML/CSS/JS. No network required. All data stays in your browser.' }));
