@@ -155,7 +155,7 @@ under `certifications/` and is registered in `certifications/_manifest.js`:
   and Performance and Recovery.
 - **CompTIA Linux+** — Chapters 1–4: Exploring Linux, Servers / Services /
   Security, Files / Directories / Search, and Filtering / Redirecting / Editing.
-- **CompTIA Security+** — Chapters 1–9: Introduction to Information Security
+- **CompTIA Security+** — Chapters 1–10: Introduction to Information Security
   (principles, threat actors, attack surfaces, vulnerabilities, resources),
   Pervasive Attack Surfaces and Controls (social engineering, physical
   security, data controls), Fundamentals of Cryptography (steganography,
@@ -170,7 +170,10 @@ under `certifications/` and is registered in `certifications/_manifest.js`:
   Monitoring (network attacks, monitoring tools and SIEM, email security),
   and Infrastructure Security (common devices, firewalls, proxies, honeypots
   and sinkholes, IDS/IPS, web and DNS filtering, FIM, EDR/XDR, secure design,
-  DMZ, zero trust, VPNs, NAC, and ransomware).
+  DMZ, zero trust, VPNs, NAC, and ransomware), and Wireless Network Attacks
+  and Defenses (Bluetooth, NFC, RFID, WLAN versions and hardware, enterprise
+  and consumer attacks, WEP/WPS/MAC/WPA weaknesses, WPA2, WPA3, and wireless
+  hardening and rogue-AP detection).
 
 ---
 
