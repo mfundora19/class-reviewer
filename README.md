@@ -121,10 +121,10 @@ preview, the Start Quiz gate, and the engine can never disagree. Tests live in
 Shipped study material (questions, flashcards, and one note per chapter) lives
 under `certifications/` and is registered in `certifications/_manifest.js`:
 
-- **CompTIA Network+** — Chapters 1–10: Introduction to Networking,
+- **CompTIA Network+** — Chapters 1–11: Introduction to Networking,
   Infrastructure and Documentation, Addressing / Ports / DNS / Troubleshooting,
   Protocols, Cabling, Wireless Networking, Network Architecture, Network
-  Segmentation, Wide Area Network, and Risk Management.
+  Segmentation, Wide Area Network, Risk Management, and Access Control.
 - **CompTIA Linux+** — Chapters 1–4: Exploring Linux, Servers / Services /
   Security, Files / Directories / Search, and Filtering / Redirecting / Editing.
 
