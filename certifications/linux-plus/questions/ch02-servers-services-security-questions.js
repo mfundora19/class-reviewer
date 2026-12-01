@@ -146,10 +146,10 @@ window.ReviewApp.content.register({
       tags: ["ports", "nfs", "smb"]
     },
     {
-      q: "Which ports are used by SMB for Microsoft file and print sharing?",
+      q: "Which port does modern SMB use for Microsoft file and print sharing?",
       type: "fill",
-      answer: "137-139",
-      explain: "SMB (Server Message Block) traditionally uses ports 137 through 139.",
+      answer: "445",
+      explain: "Modern SMB runs directly over TCP port 445; ports 137-139 belong to the legacy NetBIOS services it historically ran over.",
       tags: ["ports", "smb"]
     },
     {

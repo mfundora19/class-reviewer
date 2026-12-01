@@ -90,8 +90,8 @@ window.ReviewApp.content.register({
     },
     {
       front: "Ports 137-139",
-      back: "SMB — Microsoft's protocol for file and print sharing.",
-      tags: ["ports", "smb"]
+      back: "NetBIOS — legacy name, datagram, and session services; legacy SMB ran over TCP 139.",
+      tags: ["ports", "netbios"]
     },
     {
       front: "Ports 143, 220",
@@ -107,6 +107,11 @@ window.ReviewApp.content.register({
       front: "Port 443",
       back: "HTTPS — secure, encrypted version of HTTP.",
       tags: ["ports", "https"]
+    },
+    {
+      front: "Port 445",
+      back: "SMB — Microsoft's protocol for file and print sharing (direct SMB over TCP).",
+      tags: ["ports", "smb"]
     },
     {
       front: "Port 2049",
