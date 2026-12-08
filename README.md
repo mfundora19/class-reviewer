@@ -155,7 +155,7 @@ under `certifications/` and is registered in `certifications/_manifest.js`:
   and Performance and Recovery.
 - **CompTIA Linux+** — Chapters 1–4: Exploring Linux, Servers / Services /
   Security, Files / Directories / Search, and Filtering / Redirecting / Editing.
-- **CompTIA Security+** — Chapters 1–13: Introduction to Information Security
+- **CompTIA Security+** — Chapters 1–14: Introduction to Information Security
   (principles, threat actors, attack surfaces, vulnerabilities, resources),
   Pervasive Attack Surfaces and Controls (social engineering, physical
   security, data controls), Fundamentals of Cryptography (steganography,
@@ -184,7 +184,9 @@ under `certifications/` and is registered in `certifications/_manifest.js`:
   reporting, prioritization and remediation, audits, penetration testing, and
   reconnaissance), and Incident Preparation and Investigation (continuity and
   recovery planning, incident response and testing, attack frameworks, resilient
-  redundancy, data copies, log sources, and digital forensics).
+  redundancy, data copies, log sources, and digital forensics), and Oversight
+  and Operations (governance and compliance, automation, orchestration, threat
+  hunting, and AI).
 
 ---
 
