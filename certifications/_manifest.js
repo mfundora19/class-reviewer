@@ -1,6 +1,6 @@
 /* ReviewApp content manifest — the ONLY file to update when adding content */
 window.ReviewApp.content.setManifest({
-  contentVersion: "1.33.0",
+  contentVersion: "1.34.0",
   certs: [
     { id: "linux-plus", name: "CompTIA Linux+", color: "#35c26e" },
     { id: "network-plus", name: "CompTIA Network+", color: "#f8a63b" },
@@ -97,6 +97,7 @@ window.ReviewApp.content.setManifest({
     "security-plus/flashcards/ch12-vulnerability-management-flashcards.js",
     "security-plus/flashcards/ch13-incident-prep-investigation-flashcards.js",
     "security-plus/flashcards/ch14-oversight-operations-flashcards.js",
+    "security-plus/flashcards/ch15-information-security-management-flashcards.js",
     // ----------------- Questions -----------------
     "security-plus/questions/ch01-intro-to-info-sec-questions.js",
     "security-plus/questions/ch02-attack-surfaces-controls-questions.js",
@@ -112,6 +113,7 @@ window.ReviewApp.content.setManifest({
     "security-plus/questions/ch12-vulnerability-management-questions.js",
     "security-plus/questions/ch13-incident-prep-investigation-questions.js",
     "security-plus/questions/ch14-oversight-operations-questions.js",
+    "security-plus/questions/ch15-information-security-management-questions.js",
     // ----------------- Notes -----------------
     "security-plus/notes/ch01-notes.js",
     "security-plus/notes/ch02-notes.js",
@@ -127,6 +129,7 @@ window.ReviewApp.content.setManifest({
     "security-plus/notes/ch12-notes.js",
     "security-plus/notes/ch13-notes.js",
     "security-plus/notes/ch14-notes.js",
+    "security-plus/notes/ch15-notes.js",
  
 
 
