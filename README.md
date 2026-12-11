@@ -146,49 +146,26 @@ preview, the Start Quiz gate, and the engine can never disagree. Tests live in
 ## Study content
 
 Shipped study material (questions, flashcards, and one note per chapter) lives
-under `certifications/` and is registered in `certifications/_manifest.js`:
+under `certifications/` and is registered in `certifications/_manifest.js`
+(current content: 3,561 questions, 2,711 flashcards, 31 notes):
 
-- **CompTIA Network+** — Chapters 1–12: Introduction to Networking,
-  Infrastructure and Documentation, Addressing / Ports / DNS / Troubleshooting,
-  Protocols, Cabling, Wireless Networking, Network Architecture, Network
-  Segmentation, Wide Area Network, Risk Management, Access Control,
-  and Performance and Recovery.
-- **CompTIA Linux+** — Chapters 1–4: Exploring Linux, Servers / Services /
-  Security, Files / Directories / Search, and Filtering / Redirecting / Editing.
-- **CompTIA Security+** — Chapters 1–15: Introduction to Information Security
-  (principles, threat actors, attack surfaces, vulnerabilities, resources),
-  Pervasive Attack Surfaces and Controls (social engineering, physical
-  security, data controls), Fundamentals of Cryptography (steganography,
-  hashes, symmetric/asymmetric algorithms, deployment, attacks), Advanced
-  Cryptography (certificates, PKI, secure transport protocols, implementation),
-  Endpoint Vulnerabilities, Attacks, and Defenses (malware, application
-  attacks, endpoint protection and hardening), Mobile, Embedded, and
-  Application Security (mobile devices, embedded systems and IoT, application
-  security and secure coding), Identity and Access Management
-  (authentication credentials, password attacks and defenses, SSO and
-  federation, access control schemes), Infrastructure Threats and Security
-  Monitoring (network attacks, monitoring tools and SIEM, email security),
-  and Infrastructure Security (common devices, firewalls, proxies, honeypots
-  and sinkholes, IDS/IPS, web and DNS filtering, FIM, EDR/XDR, secure design,
-  DMZ, zero trust, VPNs, NAC, and ransomware), and Wireless Network Attacks
-  and Defenses (Bluetooth, NFC, RFID, WLAN versions and hardware, enterprise
-  and consumer attacks, WEP/WPS/MAC/WPA weaknesses, WPA2, WPA3, and wireless
-  hardening and rogue-AP detection), Cloud and Virtualization Security
-  (cloud characteristics and cost model, types and locations, service models,
-  management and microservices, cloud firewalls, SWG, CASB, SASE/SSE,
-  responsibility matrix, audits, zones, secrets management, functional-area
-  and hybrid controls, hypervisors, containers, VDI, SDN, SD-WAN, SDV, and
-  virtual risks, sprawl,   and SELinux hardening), and Vulnerability Management
-  (scanning foundations, package monitoring, threat intelligence and sharing,
-  privacy and formats, scan decisions, tools and configuration, validation and
-  reporting, prioritization and remediation, audits, penetration testing, and
-  reconnaissance), and Incident Preparation and Investigation (continuity and
-  recovery planning, incident response and testing, attack frameworks, resilient
-  redundancy, data copies, log sources, and digital forensics), and Oversight
-  and Operations (governance and compliance, automation, orchestration, threat
-  hunting, and AI), and Information Security Management (asset protection,
-  change management, risk management, third-party risk, and security
-  awareness).
+- **CompTIA Network+** — Chapters 1–12 (1,295 questions, 1,241 flashcards,
+  12 notes): Introduction to Networking, Infrastructure and Documentation,
+  Addressing / Ports / DNS / Troubleshooting, Protocols, Cabling, Wireless
+  Networking, Network Architecture, Network Segmentation, Wide Area Network,
+  Risk Management, Access Control, and Performance and Recovery.
+- **CompTIA Linux+** — Chapters 1–4 (386 questions, 293 flashcards,
+  4 notes): Exploring Linux; Linux Servers, Services & Security;
+  Files, Directories & Search; and Processing and Editing Text.
+- **CompTIA Security+** — Chapters 1–15 (1,880 questions, 1,177 flashcards,
+  15 notes): Introduction to Information Security; Pervasive Attack Surfaces
+  and Controls; Fundamentals of Cryptography; Advanced Cryptography;
+  Endpoint Vulnerabilities, Attacks, and Defenses; Mobile, Embedded, and
+  Application Security; Identity and Access Management; Infrastructure
+  Threats and Security Monitoring; Infrastructure Security; Wireless Network
+  Attacks and Defenses; Cloud and Virtualization Security; Vulnerability
+  Management; Incident Preparation and Investigation; Oversight and
+  Operations; and Information Security Management.
 
 ---
 
