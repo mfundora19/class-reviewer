@@ -47,7 +47,7 @@ data is kept privately in the browser's IndexedDB database.
 | Stats |
 |---|
 | ![ReviewApp Stats](app/docs/screenshots/stats.png) |
-| Certification-scoped accuracy, coverage, activity, and weak areas. |
+| Certification-scoped streak, accuracy and coverage, trend, and focus-next priorities. |
 
 ---
 
